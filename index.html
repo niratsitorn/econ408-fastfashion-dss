@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ECON408 DSS: Fast Fashion vs. Second-Hand Clothing Simulator</title>
+  <title>ECON408 DSS | ผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -12,295 +12,448 @@
     .tab-active {
       border-bottom: 3px solid #183660;
       color: #183660;
-      font-weight: 600;
+      font-weight: 700;
     }
-    input[type="range"] {
-      accent-color: #183660;
+    input[type="range"] { accent-color: #183660; }
+    .score-btn.active {
+      background-color: #183660;
+      color: #ffffff;
+      border-color: #183660;
+      font-weight: 700;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- Header -->
-  <header class="bg-[#183660] text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div>
-        <div class="text-xs uppercase tracking-wider text-blue-200 font-medium">ECON408 • Assignment 4.2 Interactive DSS</div>
-        <h1 class="text-xl md:text-2xl font-bold mt-1">ระบบสนับสนุนการตัดสินใจ: Fast Fashion สู่เสื้อผ้ามือสอง</h1>
-        <p class="text-sm text-blue-100 mt-0.5">จำลองผลกระทบการปรับขึ้นราคา Fast Fashion ต่อทางเลือกผู้บริโภค (MNL Simulator + Policy Planner + Budget Lab)</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-100 text-xs font-medium">
-          Synthetic Data Notice (Scenario 2)
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Notice Banner -->
-  <div class="max-w-6xl mx-auto px-4 mt-4">
-    <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-3 rounded-r-lg text-sm shadow-sm">
-      <strong>หมายเหตุความซื่อสัตย์ทางวิชาการ:</strong> พารามิเตอร์ทั้งหมดในระบบนี้มาจากผลการประมาณค่าแบบจำลอง
-      <strong>Multinomial Logit (MNL)</strong> บน <strong>ข้อมูลสังเคราะห์ (Synthetic Data, N = 180 × 3 = 540)</strong>
-      จากบทที่ 4–5 รายวิชา ECON408 เพื่อการศึกษาและทดสอบระเบียบวิธีวิจัย ไม่ใช่ข้อมูลจริงจากประชากรและไม่ใช่ผลเชิงสาเหตุในโลกจริง
-    </div>
-  </div>
-
-  <!-- Navigation Tabs -->
-  <div class="max-w-6xl mx-auto px-4 mt-5">
-    <div class="flex flex-wrap border-b border-slate-200 bg-white rounded-t-xl px-3 pt-2 gap-1 md:gap-4 shadow-sm">
-      <button onclick="switchTab('sim')" id="tab-sim" class="px-3 py-2.5 text-sm tab-active transition">1. MNL Simulator</button>
-      <button onclick="switchTab('policy')" id="tab-policy" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">2. Policy & Retail Planner</button>
-      <button onclick="switchTab('budget')" id="tab-budget" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">3. Budget & Price-Shock Lab</button>
-      <button onclick="switchTab('docs')" id="tab-docs" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">4. สมมติฐาน & วิธีใช้งาน</button>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 pb-12">
-
-    <!-- TAB 1: MNL SIMULATOR -->
-    <section id="panel-sim" class="bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Input Panel -->
-        <div class="lg:col-span-4 space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-[#183660]">ปรับตัวแปรนำเข้า (Inputs)</h2>
-            <select id="scenario-select" class="text-xs border border-slate-300 rounded-md px-2 py-1 bg-white">
-              <option value="s2" selected>Scenario 2: Realistic (Default)</option>
-              <option value="s1">Scenario 1: Ideal (Ref)</option>
-            </select>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label for="in-dp" class="font-medium">การปรับขึ้นราคา Fast Fashion (%ΔP₁)</label>
-              <span id="val-dp" class="font-bold text-[#183660]">+20%</span>
-            </div>
-            <input type="range" id="in-dp" min="0" max="50" step="1" value="20" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-400"><span>0%</span><span>+10%</span><span>+20%</span><span>+30%</span><span>+50%</span></div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label for="in-income" class="font-medium">รายได้ต่อเดือน (บาท)</label>
-              <span id="val-income" class="font-bold text-[#183660]">23,414 บาท</span>
-            </div>
-            <input type="range" id="in-income" min="6000" max="100000" step="500" value="23414" class="w-full" />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium mb-1">ประสบการณ์เคยซื้อเสื้อผ้ามือสอง (exp_shc)</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="btn-exp-0" onclick="setExp(0)" class="py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700">ไม่เคย (0)</button>
-              <button type="button" id="btn-exp-1" onclick="setExp(1)" class="py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium">เคยซื้อ (1)</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label for="in-qual" class="font-medium">การรับรู้คุณภาพ/ความสะอาด (1–5)</label>
-              <span id="val-qual" class="font-bold text-[#183660]">3.0</span>
-            </div>
-            <input type="range" id="in-qual" min="1" max="5" step="0.1" value="3.0" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label for="in-access" class="font-medium">ความสะดวกในการเข้าถึง (1–5)</label>
-              <span id="val-access" class="font-bold text-[#183660]">3.0</span>
-            </div>
-            <input type="range" id="in-access" min="1" max="5" step="0.1" value="3.0" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label for="in-freq" class="font-medium">ความถี่การซื้อใน 6 เดือน (ครั้ง)</label>
-              <span id="val-freq" class="font-bold text-[#183660]">4 ครั้ง</span>
-            </div>
-            <input type="range" id="in-freq" min="1" max="12" step="1" value="4" class="w-full" />
-          </div>
-
-          <div class="flex gap-2 pt-2">
-            <button onclick="runSimulation()" class="flex-1 bg-[#183660] hover:bg-[#102542] text-white py-2 rounded-lg text-sm font-semibold transition">
-              Run Simulation
-            </button>
-            <button onclick="resetDefaults()" class="px-4 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 py-2 rounded-lg text-sm font-medium transition">
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <!-- Results Dashboard -->
-        <div class="lg:col-span-8 space-y-5">
-          <!-- KPI Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/70">
-              <div class="text-xs text-blue-700 font-medium">ทางเลือกที่ 1 (Base)</div>
-              <div class="text-sm font-semibold text-slate-700 mt-0.5">คงซื้อ Fast Fashion</div>
-              <div id="kpi-p1" class="text-3xl font-bold text-[#183660] mt-2">--%</div>
-              <div id="diff-p1" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
-            </div>
-            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70">
-              <div class="text-xs text-emerald-700 font-medium">ทางเลือกที่ 2 (Substitution)</div>
-              <div class="text-sm font-semibold text-slate-700 mt-0.5">เปลี่ยนไปซื้อมือสอง</div>
-              <div id="kpi-p2" class="text-3xl font-bold text-emerald-700 mt-2">--%</div>
-              <div id="diff-p2" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
-            </div>
-            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/70">
-              <div class="text-xs text-amber-800 font-medium">ทางเลือกที่ 3 (Delay)</div>
-              <div class="text-sm font-semibold text-slate-700 mt-0.5">ลดหรือเลื่อนการซื้อ</div>
-              <div id="kpi-p3" class="text-3xl font-bold text-amber-700 mt-2">--%</div>
-              <div id="diff-p3" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
-            </div>
-          </div>
-
-          <!-- Charts -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h3 class="text-sm font-bold text-slate-700 mb-2">ความน่าจะเป็นคาดการณ์ (ปัจจุบัน)</h3>
-              <canvas id="barChart" height="200"></canvas>
-            </div>
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h3 class="text-sm font-bold text-slate-700 mb-2">เส้นแนวโน้มตามระดับราคา (%ΔP₁: 0%–50%)</h3>
-              <canvas id="lineChart" height="200"></canvas>
-            </div>
-          </div>
-
-          <!-- Interpretation Box -->
-          <div id="interpret-box" class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-slate-800 leading-relaxed"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: POLICY & RETAIL PLANNER -->
-    <section id="panel-policy" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5">
-      <div>
-        <h2 class="text-lg font-bold text-[#183660]">Policy & Retail Planner: เปรียบเทียบมาตรการส่งเสริมเสื้อผ้ามือสอง</h2>
-        <p class="text-sm text-slate-600 mt-1">เปรียบเทียบผลลัพธ์จากแบบจำลอง MNL (Scenario 2) ระหว่างการใช้ <strong>ราคาอย่างเดียว</strong> กับการทำควบคู่กับการเพิ่ม <strong>ความสะดวกในการเข้าถึง (Access)</strong> และ <strong>ประสบการณ์ทดลองซื้อ (Experience)</strong></p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <div>
-          <div class="flex justify-between text-sm mb-1">
-            <label class="font-medium">เป้าหมายสัดส่วนมือสอง (%)</label>
-            <span id="val-target" class="font-bold text-[#183660]">25%</span>
-          </div>
-          <input type="range" id="pol-target" min="10" max="60" step="1" value="25" class="w-full" />
-        </div>
-        <div>
-          <div class="flex justify-between text-sm mb-1">
-            <label class="font-medium">การปรับขึ้นราคา Fast Fashion</label>
-            <span id="val-pol-dp" class="font-bold text-[#183660]">+20%</span>
-          </div>
-          <input type="range" id="pol-dp" min="10" max="40" step="5" value="20" class="w-full" />
-        </div>
-        <div>
-          <div class="flex justify-between text-sm mb-1">
-            <label class="font-medium">ยกระดับ Access (+คะแนน)</label>
-            <span id="val-pol-acc" class="font-bold text-[#183660]">+1.0</span>
-          </div>
-          <input type="range" id="pol-acc" min="0" max="2" step="0.2" value="1.0" class="w-full" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 overflow-x-auto">
-          <table class="w-full text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
-            <thead class="bg-[#183660] text-white">
-              <tr>
-                <th class="p-2.5 text-left">แพ็กเกจมาตรการ</th>
-                <th class="p-2.5 text-center">Fast Fashion</th>
-                <th class="p-2.5 text-center">มือสอง</th>
-                <th class="p-2.5 text-center">ลด/เลื่อนซื้อ</th>
-                <th class="p-2.5 text-center">เทียบเป้าหมาย</th>
-              </tr>
-            </thead>
-            <tbody id="policy-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-        <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <h3 class="text-sm font-bold text-slate-700 mb-2">เปรียบเทียบสัดส่วนทางเลือกที่ 2 (มือสอง)</h3>
-          <canvas id="policyChart" height="200"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: BUDGET & PRICE-SHOCK LAB -->
-    <section id="panel-budget" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5">
-      <div>
-        <h2 class="text-lg font-bold text-[#183660]">Consumer Budget & Price-Shock Lab</h2>
-        <p class="text-sm text-slate-600 mt-1">จำลองผลกระทบของราคาต่อกระเป๋าเงินของคุณจากราคาฐานเสื้อยืด/เสื้อผ้าลำลอง (300–600 บาท) ตามกรอบบทที่ 3</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <div>
-          <label class="block text-sm font-medium mb-1">ราคาฐานปกติ (บาท/ชิ้น)</label>
-          <input type="number" id="bud-base" min="300" max="600" step="10" value="400" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">รายได้ของคุณ (บาท/เดือน)</label>
-          <input type="number" id="bud-inc" min="5000" max="200000" step="1000" value="15000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">เคยซื้อมือสองหรือไม่?</label>
-          <select id="bud-exp" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
-            <option value="1">เคยซื้อ</option>
-            <option value="0">ไม่เคยซื้อ</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <button onclick="runBudgetLab()" class="w-full bg-[#183660] hover:bg-[#102542] text-white py-2 rounded-lg text-sm font-semibold">คำนวณเปรียบเทียบ</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="budget-cards"></div>
-    </section>
-
-    <!-- TAB 4: DOCS & ASSUMPTIONS -->
-    <section id="panel-docs" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5 text-sm leading-relaxed">
-      <h2 class="text-lg font-bold text-[#183660]">สมมติฐาน ข้อจำกัด และคู่มือการใช้งาน</h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-          <h3 class="font-bold text-[#183660]">1. วิธีใช้งานเบื้องต้น</h3>
-          <ul class="list-disc pl-5 space-y-1">
-            <li>ใช้แท็บ <strong>MNL Simulator</strong> ปรับสไลเดอร์ %ΔP₁, รายได้, ประสบการณ์, คุณภาพ, การเข้าถึง และความถี่ เพื่อดูความน่าจะเป็นทั้ง 3 ทางเลือกแบบเรียลไทม์</li>
-            <li>ใช้แท็บ <strong>Policy & Retail Planner</strong> เทียบมาตรการราคาอย่างเดียวกับมาตรการผสมผสาน (Access + Experience)</li>
-            <li>ใช้แท็บ <strong>Budget & Price-Shock Lab</strong> คำนวณภาระราคาจริงเมื่อซื้อเสื้อยืดราคาฐาน 300–600 บาทที่ระดับ +10%, +20%, +30%</li>
-          </ul>
-        </div>
-
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-          <h3 class="font-bold text-[#183660]">2. สมมติฐานและข้อจำกัดของแบบจำลอง</h3>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Synthetic Data:</strong> ค่าสัมประสิทธิ์ทั้งหมดอิงจากข้อมูลสังเคราะห์เพื่อทดสอบระเบียบวิธี MNL ไม่ใช่ข้อมูลจริงจากประชากร</li>
-            <li><strong>สมมติฐาน IIA:</strong> แบบจำลอง MNL วางอยู่บน Independence of Irrelevant Alternatives</li>
-            <li><strong>Multicollinearity:</strong> ใน Scenario 3 (Adverse) พบค่า VIF = 5.69 ระหว่างการรับรู้คุณภาพและความสะดวกในการเข้าถึง</li>
-            <li><strong>Stated Preference:</strong> พฤติกรรมที่รายงานในสถานการณ์สมมติอาจแตกต่างจากการซื้อจริงในตลาด</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
-        <h3 class="font-bold text-[#183660] mb-1">3. สมการที่ใช้คำนวณในระบบ (Scenario 2: Realistic Conditions)</h3>
-        <p class="font-mono text-xs bg-white p-3 rounded border border-blue-100 overflow-x-auto">
-          V2 = -1.7162 + 0.0390*(%ΔP1 - 20) - 0.4528*(lnInc - 10.0611) + 0.8139*exp_shc + 0.1021*(qual - 3) + 0.4757*(access - 3) + 0.0903*(freq - 4)<br/>
-          V3 = -0.9791 + 0.0297*(%ΔP1 - 20) - 0.4045*(lnInc - 10.0611) + 0.3605*exp_shc - 0.0706*(qual - 3) - 0.1383*(access - 3) + 0.1934*(freq - 4)<br/>
-          P1 = 1 / (1 + exp(V2) + exp(V3)), &nbsp; P2 = exp(V2) / (1 + exp(V2) + exp(V3)), &nbsp; P3 = exp(V3) / (1 + exp(V2) + exp(V3))
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+      <div class="bg-[#183660] text-white px-6 py-5">
+        <div class="text-xs uppercase tracking-wider text-blue-200 font-medium">ECON408 DSS • Assignment 4.2 (Full Edition)</div>
+        <h1 class="text-xl font-bold mt-1 leading-snug">จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</h1>
+        <p class="text-xs text-blue-100 mt-1">
+          ระบบสนับสนุนการตัดสินใจ (MNL Simulator + Policy Planner + Budget Lab + Peer Evaluation)
         </p>
       </div>
 
-      <div class="border-t border-slate-200 pt-4 text-xs text-slate-500">
-        <p><strong>ผู้พัฒนา:</strong> นักศึกษารายวิชา ECON408: Research Methods in Economics • คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่</p>
-        <p class="mt-1"><strong>แหล่งอ้างอิงหลัก:</strong> บทที่ 1–5 งานวิจัยเรื่อง “ผลกระทบของการปรับขึ้นราคาเสื้อผ้าแฟชั่นด่วน (Fast Fashion) ต่อความตั้งใจซื้อเสื้อผ้ามือสองของผู้บริโภค” (Assignment 4.1 & 4.2)</p>
-      </div>
-    </section>
+      <div class="p-6 space-y-4">
+        <div class="rounded-xl bg-blue-50 border border-blue-200 p-3.5 flex items-center justify-between gap-3">
+          <div class="text-xs text-slate-700 leading-relaxed">
+            <div class="font-bold text-[#183660]">สถานะการประเมินจากเพื่อนนักศึกษา</div>
+            <div>เกณฑ์ผ่าน: อย่างน้อย 20 คน และคะแนนเฉลี่ย &gt; 5.00</div>
+            <div id="sync-status-login" class="text-[11px] text-slate-500 mt-0.5">โหมด: Local + Cloud Sync (ถ้าตั้งค่า)</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="login-eval-count" class="text-2xl font-bold text-[#183660]">0 คน</div>
+            <div class="text-[11px] text-slate-500">ประเมินแล้ว</div>
+          </div>
+        </div>
 
-  </main>
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="login-name" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล *</label>
+            <input id="login-name" type="text" required placeholder="เช่น ณิรัตน์ศิธร จิณวงษ์"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#183660]" />
+          </div>
+          <div>
+            <label for="login-id" class="block text-sm font-semibold text-slate-700 mb-1">รหัสนักศึกษา *</label>
+            <input id="login-id" type="text" required placeholder="เช่น 661610xxx"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#183660]" />
+          </div>
+          <button type="submit"
+            class="w-full bg-[#183660] hover:bg-[#102542] text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+            เข้าสู่แบบจำลอง (Start Simulation)
+          </button>
+        </form>
+
+        <div class="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 leading-relaxed">
+          <strong>Synthetic Data Notice:</strong> พารามิเตอร์ทั้งหมดอิงจากข้อมูลสังเคราะห์ (N = 180 × 3 = 540, Scenario 2: Realistic) เพื่อทดสอบระเบียบวิธี MNL ไม่ใช่ข้อมูลจริงจากประชากร
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 text-center text-[11px] text-slate-500 leading-relaxed">
+          ผู้พัฒนา: ณิรัตน์ศิธร จิณวงษ์ — คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="app-screen" class="hidden min-h-screen">
+    <header class="bg-[#183660] text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="text-xs text-blue-200 font-medium">ECON408 DSS | Fast Fashion & Second-Hand Clothing</div>
+          <h1 class="text-lg md:text-xl font-bold mt-0.5">จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</h1>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <span id="user-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-xs font-medium">ผู้ใช้งาน: -</span>
+            <button onclick="switchUser()" class="no-print px-3 py-1 rounded-full bg-white text-[#183660] hover:bg-blue-50 text-xs font-semibold transition">เปลี่ยนผู้ใช้งาน</button>
+            <button onclick="window.print()" class="no-print px-3 py-1 rounded-full bg-blue-900/80 border border-blue-300/40 hover:bg-blue-900 text-xs font-semibold transition">พิมพ์ / บันทึก PDF</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <span id="cloud-pill" class="px-3 py-1 rounded-full bg-slate-800/70 border border-blue-300/40 text-blue-100 text-xs font-medium">Local Storage</span>
+          <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-100 text-xs font-medium">Synthetic Data Notice</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 mt-4">
+      <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-3 rounded-r-lg text-xs md:text-sm shadow-sm">
+        <strong>หมายเหตุความซื่อสัตย์ทางวิชาการ:</strong> ผลลัพธ์คำนวณจากแบบจำลอง <strong>Multinomial Logit (MNL)</strong> บน <strong>ข้อมูลสังเคราะห์ (Scenario 2: Realistic)</strong> จากบทที่ 4–5 รายวิชา ECON408 ไม่ใช่ข้อมูลจริงจากประชากร
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 mt-5 no-print">
+      <div class="flex flex-wrap border-b border-slate-200 bg-white rounded-t-xl px-3 pt-2 gap-1 md:gap-4 shadow-sm">
+        <button onclick="switchTab('sim')" id="tab-sim" class="px-3 py-2.5 text-sm tab-active transition">1. MNL Simulator</button>
+        <button onclick="switchTab('policy')" id="tab-policy" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">2. Policy Planner</button>
+        <button onclick="switchTab('budget')" id="tab-budget" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">3. Budget Lab</button>
+        <button onclick="switchTab('eval')" id="tab-eval" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">4. ประเมินผล (1–10)</button>
+        <button onclick="switchTab('docs')" id="tab-docs" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">5. สถิติ & คู่มือ</button>
+      </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-4 pb-12 space-y-6">
+
+      <!-- TAB 1: MNL SIMULATOR -->
+      <section id="panel-sim" class="bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-[#183660]">ปรับตัวแปรนำเข้า</h2>
+              <select id="scenario-select" class="text-xs border border-slate-300 rounded-md px-2 py-1 bg-white">
+                <option value="s2" selected>Scenario 2: Realistic</option>
+                <option value="s1">Scenario 1: Ideal</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="in-dp" class="font-medium">การปรับขึ้นราคา (%ΔP₁)</label>
+                <span id="val-dp" class="font-bold text-[#183660]">+20%</span>
+              </div>
+              <input type="range" id="in-dp" min="0" max="50" step="1" value="20" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="in-income" class="font-medium">รายได้ต่อเดือน (บาท)</label>
+                <span id="val-income" class="font-bold text-[#183660]">23,414 บาท</span>
+              </div>
+              <input type="range" id="in-income" min="6000" max="100000" step="500" value="23414" class="w-full" />
+              <div id="income-edge-note" class="text-[11px] text-amber-700 mt-0.5 hidden">หมายเหตุ: รายได้อยู่นอกช่วงฐานกลาง (6,000–100,000 บาท)</div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">ประสบการณ์ซื้อมือสอง (exp_shc)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-exp-0" onclick="setExp(0)" class="py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700">ไม่เคย (0)</button>
+                <button type="button" id="btn-exp-1" onclick="setExp(1)" class="py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium">เคยซื้อ (1)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="in-qual" class="font-medium">คุณภาพ/ความสะอาด (1–5)</label>
+                <span id="val-qual" class="font-bold text-[#183660]">3.0</span>
+              </div>
+              <input type="range" id="in-qual" min="1" max="5" step="0.1" value="3.0" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="in-access" class="font-medium">ความสะดวกในการเข้าถึง (1–5)</label>
+                <span id="val-access" class="font-bold text-[#183660]">3.0</span>
+              </div>
+              <input type="range" id="in-access" min="1" max="5" step="0.1" value="3.0" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="in-freq" class="font-medium">ความถี่การซื้อ 6 เดือน (ครั้ง)</label>
+                <span id="val-freq" class="font-bold text-[#183660]">4 ครั้ง</span>
+              </div>
+              <input type="range" id="in-freq" min="1" max="12" step="1" value="4" class="w-full" />
+            </div>
+
+            <div class="flex gap-2 pt-2 no-print">
+              <button onclick="runSimulation()" class="flex-1 bg-[#183660] hover:bg-[#102542] text-white py-2 rounded-lg text-sm font-semibold">Run Simulation</button>
+              <button onclick="resetDefaults()" class="px-4 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 py-2 rounded-lg text-sm font-medium">Reset</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/70">
+                <div class="text-xs text-blue-700 font-medium">ทางเลือกที่ 1 (Base)</div>
+                <div class="text-sm font-semibold text-slate-700 mt-0.5">คงซื้อ Fast Fashion</div>
+                <div id="kpi-p1" class="text-3xl font-bold text-[#183660] mt-2">--%</div>
+                <div id="diff-p1" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
+              </div>
+              <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70">
+                <div class="text-xs text-emerald-700 font-medium">ทางเลือกที่ 2 (Substitution)</div>
+                <div class="text-sm font-semibold text-slate-700 mt-0.5">เปลี่ยนไปซื้อมือสอง</div>
+                <div id="kpi-p2" class="text-3xl font-bold text-emerald-700 mt-2">--%</div>
+                <div id="diff-p2" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
+              </div>
+              <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/70">
+                <div class="text-xs text-amber-800 font-medium">ทางเลือกที่ 3 (Delay)</div>
+                <div class="text-sm font-semibold text-slate-700 mt-0.5">ลดหรือเลื่อนการซื้อ</div>
+                <div id="kpi-p3" class="text-3xl font-bold text-amber-700 mt-2">--%</div>
+                <div id="diff-p3" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-700 mb-2">ความน่าจะเป็นคาดการณ์ (ปัจจุบัน)</h3>
+                <canvas id="barChart" height="200"></canvas>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-700 mb-2">เส้นแนวโน้มตามระดับราคา (0%–50%)</h3>
+                <canvas id="lineChart" height="200"></canvas>
+              </div>
+            </div>
+
+            <div id="interpret-box" class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-slate-800 leading-relaxed"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportSimJSON()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">Export เคสจำลอง (JSON)</button>
+                <button onclick="switchTab('policy')" class="px-3.5 py-2 rounded-lg border border-[#183660] text-[#183660] hover:bg-blue-50 text-xs font-semibold">ไป Policy Planner →</button>
+              </div>
+              <button onclick="switchTab('eval')" class="px-4 py-2 rounded-lg bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold">ไปหน้าประเมินผล (1–10) →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: POLICY PLANNER -->
+      <section id="panel-policy" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-[#183660]">Policy & Retail Planner: เปรียบเทียบมาตรการส่งเสริมเสื้อผ้ามือสอง</h2>
+          <span class="text-xs text-slate-500">หมายเหตุ: Access ถูกจำกัดเพดานสูงสุดที่ 5.0 ตามมาตรวัด</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">เป้าหมายสัดส่วนมือสอง (%)</label>
+              <span id="val-target" class="font-bold text-[#183660]">25%</span>
+            </div>
+            <input type="range" id="pol-target" min="10" max="60" step="1" value="25" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">การปรับขึ้นราคา Fast Fashion</label>
+              <span id="val-pol-dp" class="font-bold text-[#183660]">+20%</span>
+            </div>
+            <input type="range" id="pol-dp" min="10" max="40" step="5" value="20" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">ยกระดับ Access (+คะแนน)</label>
+              <span id="val-pol-acc" class="font-bold text-[#183660]">+1.0</span>
+            </div>
+            <input type="range" id="pol-acc" min="0" max="2" step="0.2" value="1.0" class="w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-[#183660] text-white">
+                <tr>
+                  <th class="p-2.5 text-left">แพ็กเกจมาตรการ</th>
+                  <th class="p-2.5 text-center">Fast Fashion</th>
+                  <th class="p-2.5 text-center">มือสอง</th>
+                  <th class="p-2.5 text-center">ลด/เลื่อนซื้อ</th>
+                  <th class="p-2.5 text-center">เทียบเป้าหมาย</th>
+                </tr>
+              </thead>
+              <tbody id="policy-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h3 class="text-sm font-bold text-slate-700 mb-2">เปรียบเทียบสัดส่วนทางเลือกที่ 2 (มือสอง)</h3>
+            <canvas id="policyChart" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
+          <button onclick="switchTab('budget')" class="px-4 py-2 rounded-lg border border-[#183660] text-[#183660] hover:bg-blue-50 text-sm font-semibold">ไป Budget Lab →</button>
+          <button onclick="switchTab('eval')" class="px-4 py-2 rounded-lg bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold">ไปหน้าประเมินผล (1–10) →</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: BUDGET LAB -->
+      <section id="panel-budget" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5">
+        <h2 class="text-lg font-bold text-[#183660]">Consumer Budget & Price-Shock Lab</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-sm font-medium mb-1">ราคาฐานปกติ (300–600 บาท)</label>
+            <input type="number" id="bud-base" min="300" max="600" step="10" value="400" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">รายได้ต่อเดือน (บาท)</label>
+            <input type="number" id="bud-inc" min="5000" max="200000" step="1000" value="15000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">เคยซื้อมือสองหรือไม่?</label>
+            <select id="bud-exp" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="1">เคยซื้อ</option>
+              <option value="0">ไม่เคยซื้อ</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button onclick="runBudgetLab()" class="w-full bg-[#183660] hover:bg-[#102542] text-white py-2 rounded-lg text-sm font-semibold">คำนวณเปรียบเทียบ</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="budget-cards"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
+          <div class="text-sm text-slate-700">ทดสอบครบทั้ง 3 โมดูลแล้ว กรุณาให้คะแนนแบบจำลองก่อนจบ</div>
+          <button onclick="switchTab('eval')" class="px-4 py-2 rounded-lg bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold">ไปหน้าประเมินผล (1–10) →</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: MODEL EVALUATION (1-10) -->
+      <section id="panel-eval" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#183660]">ประเมินแบบจำลอง (Model Evaluation: 1–10 คะแนน)</h2>
+            <p class="text-sm text-slate-600 mt-0.5">กรุณาให้คะแนนความถูกต้อง ประโยชน์ และความง่ายในการใช้งาน (1 = ต้องปรับปรุงมาก, 10 = ดีเยี่ยม)</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="syncFromCloud()" class="px-3.5 py-2 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-sm font-semibold text-[#183660]">Sync ผลกลาง</button>
+            <button onclick="exportEvalCSV()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700">Export ผลประเมิน (CSV)</button>
+            <button onclick="clearEvaluations()" class="px-3.5 py-2 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-700">ล้างข้อมูล (Admin)</button>
+          </div>
+        </div>
+
+        <!-- Optional Cloud Webhook Config -->
+        <details class="bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
+          <summary class="text-xs font-bold text-[#183660] cursor-pointer">ตั้งค่าฐานข้อมูลกลางข้ามเครื่อง (Google Apps Script Web App URL — ไม่บังคับ)</summary>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input id="webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
+            <button onclick="saveWebhookURL()" class="px-4 py-1.5 rounded-lg bg-[#183660] text-white text-xs font-semibold">บันทึก URL</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">หากตั้งค่า URL ไว้ ระบบจะส่งและดึงคะแนนจากเพื่อนทั้ง 20 คนข้ามเครื่องอัตโนมัติ (พร้อมสำรองใน localStorage)</p>
+        </details>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-slate-700">เลือกคะแนนประเมิน (1–10 คะแนน)</span>
+            <span id="selected-score-label" class="text-sm font-bold text-slate-500">ยังไม่ได้เลือกคะแนน</span>
+          </div>
+          <div id="score-buttons" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+          <div class="flex justify-between text-xs text-slate-500">
+            <span>1 = ต้องปรับปรุงมาก</span>
+            <span>10 = ดีเยี่ยม</span>
+          </div>
+          <div>
+            <label for="eval-comment" class="block text-sm font-semibold text-slate-700 mb-1">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</label>
+            <textarea id="eval-comment" rows="3" placeholder="พิมพ์ความคิดเห็นหรือข้อเสนอแนะเพื่อปรับปรุงแบบจำลอง..."
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#183660]"></textarea>
+          </div>
+          <div class="flex justify-end no-print">
+            <button onclick="submitEvaluation()" class="px-6 py-2.5 rounded-xl bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold transition">ส่งผลการประเมิน</button>
+          </div>
+          <div id="eval-feedback" class="text-sm font-medium text-emerald-700 hidden"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-600">จำนวนผู้ประเมินทั้งหมด</span>
+              <span id="eval-count-label" class="text-2xl font-bold text-[#183660]">0 / 20 คน</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-3 overflow-hidden">
+              <div id="eval-progress-bar" class="bg-[#183660] h-2.5 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+            <div id="eval-remaining-text" class="text-xs text-slate-500 mt-2">ยังต้องการอีก 20 คน เพื่อครบเกณฑ์ 20 คน</div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-semibold text-slate-600">คะแนนเฉลี่ยรวม</div>
+              <div class="text-3xl font-bold text-[#183660] mt-1"><span id="eval-avg-score">0.00</span> <span class="text-base font-normal text-slate-500">/ 10.00</span></div>
+            </div>
+            <span id="eval-pass-badge" class="px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">ยังไม่ผ่านเกณฑ์</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <h3 class="text-sm font-bold text-[#183660] px-4 py-3 bg-slate-50 border-b border-slate-200">รายชื่อผู้เข้าทดลองและประเมินแล้ว</h3>
+          <table class="w-full text-sm border-collapse">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-2.5 text-center w-16">ลำดับ</th>
+                <th class="p-2.5 text-left">ชื่อ-นามสกุล</th>
+                <th class="p-2.5 text-left">รหัสนักศึกษา</th>
+                <th class="p-2.5 text-center w-24">คะแนน</th>
+                <th class="p-2.5 text-left">ความคิดเห็น</th>
+              </tr>
+            </thead>
+            <tbody id="eval-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: STATS & DOCS -->
+      <section id="panel-docs" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5 text-sm leading-relaxed">
+        <h2 class="text-lg font-bold text-[#183660]">สรุปสถิติแบบจำลอง สมมติฐาน ข้อจำกัด และคู่มือ</h2>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs md:text-sm border-collapse">
+            <thead class="bg-[#183660] text-white">
+              <tr>
+                <th class="p-2.5 text-left">ตัวแปร (Scenario 2: Realistic)</th>
+                <th class="p-2.5 text-right">β (Alt 2: มือสอง)</th>
+                <th class="p-2.5 text-right">RRR (Alt 2)</th>
+                <th class="p-2.5 text-right">β (Alt 3: ลด/เลื่อน)</th>
+                <th class="p-2.5 text-right">RRR (Alt 3)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="p-2.5 font-medium">Intercept (ฐาน = Alt 1: Fast Fashion)</td><td class="p-2.5 text-right">-1.7162</td><td class="p-2.5 text-right">0.1797</td><td class="p-2.5 text-right">-0.9791</td><td class="p-2.5 text-right">0.3757</td></tr>
+              <tr><td class="p-2.5 font-medium">%ΔP₁ (Centered at 20%)</td><td class="p-2.5 text-right">+0.0390</td><td class="p-2.5 text-right">1.0397</td><td class="p-2.5 text-right">+0.0297</td><td class="p-2.5 text-right">1.0302</td></tr>
+              <tr><td class="p-2.5 font-medium">ln(Income) (Centered at 10.0611)</td><td class="p-2.5 text-right">-0.4528</td><td class="p-2.5 text-right">0.6358</td><td class="p-2.5 text-right">-0.4045</td><td class="p-2.5 text-right">0.6673</td></tr>
+              <tr><td class="p-2.5 font-medium">exp_shc (เคยซื้อมือสอง = 1)</td><td class="p-2.5 text-right">+0.8139</td><td class="p-2.5 text-right">2.2567</td><td class="p-2.5 text-right">+0.3605</td><td class="p-2.5 text-right">1.4341</td></tr>
+              <tr><td class="p-2.5 font-medium">Quality Perception (Centered at 3.0)</td><td class="p-2.5 text-right">+0.1021</td><td class="p-2.5 text-right">1.1075</td><td class="p-2.5 text-right">-0.0706</td><td class="p-2.5 text-right">0.9318</td></tr>
+              <tr><td class="p-2.5 font-medium">Access Convenience (Centered at 3.0)</td><td class="p-2.5 text-right">+0.4757</td><td class="p-2.5 text-right">1.6092</td><td class="p-2.5 text-right">-0.1383</td><td class="p-2.5 text-right">0.8708</td></tr>
+              <tr><td class="p-2.5 font-medium">Purchase Frequency 6M (Centered at 4)</td><td class="p-2.5 text-right">+0.0903</td><td class="p-2.5 text-right">1.0945</td><td class="p-2.5 text-right">+0.1934</td><td class="p-2.5 text-right">1.2133</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-[#183660]">สมมติฐานและข้อจำกัด</h3>
+            <p>• ข้อมูลอิงจาก <strong>Synthetic Data</strong> เพื่อทดสอบระเบียบวิธี MNL ไม่ใช่ข้อมูลจริงจากประชากร</p>
+            <p>• วางอยู่บนสมมติฐาน IIA และ Stated Preference</p>
+            <p>• ใน Scenario 3 (Adverse) พบค่า VIF = 5.69 ระหว่างคุณภาพและความสะดวกในการเข้าถึง</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-[#183660]">วิธีเก็บคะแนน 20 คนให้ครบ</h3>
+            <p>• ให้เพื่อนเข้าลิงก์ กรอกชื่อและรหัสนักศึกษา ทดลองจำลอง และกดให้คะแนน 1–10</p>
+            <p>• หากไม่ได้ต่อ Google Apps Script ให้รวบรวมไฟล์ CSV จากเพื่อนหรือใช้เครื่องทดลองรวม</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
-    // Model parameters from Chapter 4 (Synthetic Data)
+    const STORAGE_USER_KEY = 'econ408_ff_user_v2';
+    const STORAGE_EVAL_KEY = 'econ408_ff_evals_v2';
+    const STORAGE_WEBHOOK_KEY = 'econ408_ff_webhook_v2';
+    const ADMIN_PIN = '4082026';
+
     const PARAMS = {
       s2: {
         name: "Scenario 2: Realistic Conditions",
@@ -309,23 +462,230 @@
         b3: [-0.979092, 0.029708, -0.404542, 0.360514, -0.070594, -0.138315, 0.193370]
       },
       s1: {
-        name: "Scenario 1: Ideal (Reference Ground Truth)",
+        name: "Scenario 1: Ideal (Reference)",
         lnIncMean: 10.0858,
         b2: [-2.20, 0.055, -0.35, 0.75, 0.48, 0.35, 0.08],
         b3: [-1.10, 0.045, -0.25, 0.10, 0.05, -0.05, 0.06]
       }
     };
 
-    let currentExp = 1;
+    let currentUser = null, currentExp = 1, selectedScore = null;
     let barChart, lineChart, policyChart;
+
+    function loadEvals() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_EVAL_KEY) || '[]'); } catch { return []; }
+    }
+    function saveEvals(list) { localStorage.setItem(STORAGE_EVAL_KEY, JSON.stringify(list)); }
+    function getWebhookURL() { return (localStorage.getItem(STORAGE_WEBHOOK_KEY) || '').trim(); }
+
+    function saveWebhookURL() {
+      const url = document.getElementById('webhook-url-input').value.trim();
+      localStorage.setItem(STORAGE_WEBHOOK_KEY, url);
+      updateCloudBadge();
+      alert(url ? 'บันทึก Webhook URL แล้ว' : 'ล้าง Webhook URL แล้ว');
+    }
+
+    function updateCloudBadge() {
+      const hasCloud = Boolean(getWebhookURL());
+      const pill = document.getElementById('cloud-pill');
+      const loginSync = document.getElementById('sync-status-login');
+      if (pill) pill.textContent = hasCloud ? 'Cloud + Local Sync' : 'Local Storage';
+      if (loginSync) loginSync.textContent = hasCloud ? 'โหมด: เชื่อมต่อฐานข้อมูลกลางแล้ว' : 'โหมด: Local Storage (รองรับ Webhook)';
+    }
+
+    async function syncFromCloud() {
+      const url = getWebhookURL();
+      if (!url) { updateEvalUI(); return; }
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          saveEvals(data);
+          updateEvalUI();
+        }
+      } catch {
+        console.warn('Cloud sync failed; using local storage.');
+      }
+    }
+
+    function updateEvalUI() {
+      const evals = loadEvals();
+      const count = evals.length;
+      const avg = count > 0 ? evals.reduce((s, e) => s + Number(e.score), 0) / count : 0;
+      const passed = count >= 20 && avg > 5.0;
+
+      document.getElementById('login-eval-count').textContent = `${count} คน`;
+      document.getElementById('eval-count-label').textContent = `${count} / 20 คน`;
+      document.getElementById('eval-progress-bar').style.width = `${Math.min(100, (count / 20) * 100)}%`;
+      document.getElementById('eval-remaining-text').textContent = count >= 20
+        ? 'ครบเกณฑ์จำนวนผู้ประเมินขั้นต่ำ 20 คนแล้ว'
+        : `ยังต้องการอีก ${20 - count} คน เพื่อครบเกณฑ์ 20 คน`;
+      document.getElementById('eval-avg-score').textContent = avg.toFixed(2);
+
+      const badge = document.getElementById('eval-pass-badge');
+      badge.textContent = passed ? 'ผ่านเกณฑ์แล้ว' : 'ยังไม่ผ่านเกณฑ์';
+      badge.className = passed
+        ? 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold'
+        : 'px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold';
+
+      const tbody = document.getElementById('eval-tbody');
+      tbody.innerHTML = count === 0
+        ? `<tr><td colspan="5" class="p-6 text-center text-slate-400">ยังไม่มีข้อมูลผู้ประเมิน</td></tr>`
+        : evals.map((e, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 text-center">${i + 1}</td>
+            <td class="p-2.5 font-medium">${escapeHtml(e.name)}</td>
+            <td class="p-2.5">${escapeHtml(e.studentId)}</td>
+            <td class="p-2.5 text-center font-bold text-[#183660]">${e.score} / 10</td>
+            <td class="p-2.5 text-slate-600">${escapeHtml(e.comment || '-')}</td>
+          </tr>
+        `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function handleLogin(ev) {
+      ev.preventDefault();
+      const name = document.getElementById('login-name').value.trim();
+      const studentId = document.getElementById('login-id').value.trim();
+      if (!name || !studentId) return;
+      currentUser = { name, studentId };
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+      showApp();
+    }
+
+    function switchUser() {
+      localStorage.removeItem(STORAGE_USER_KEY);
+      currentUser = null;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      updateEvalUI();
+    }
+
+    function showApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('user-badge').textContent = `ผู้ใช้งาน: ${currentUser.name} (${currentUser.studentId})`;
+      document.getElementById('webhook-url-input').value = getWebhookURL();
+      updateCloudBadge();
+      runSimulation();
+      updateEvalUI();
+      syncFromCloud();
+    }
+
+    function buildScoreButtons() {
+      const container = document.getElementById('score-buttons');
+      container.innerHTML = '';
+      for (let s = 1; s <= 10; s++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = s;
+        btn.className = 'score-btn py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:border-[#183660] transition';
+        btn.onclick = () => {
+          selectedScore = s;
+          document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('selected-score-label').textContent = `คะแนนที่เลือก: ${s} / 10`;
+          document.getElementById('selected-score-label').className = 'text-sm font-bold text-[#183660]';
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    async function submitEvaluation() {
+      const fb = document.getElementById('eval-feedback');
+      if (!selectedScore) {
+        fb.textContent = 'กรุณาเลือกคะแนน 1–10 ก่อนส่งผลการประเมิน';
+        fb.className = 'text-sm font-medium text-rose-600';
+        fb.classList.remove('hidden');
+        return;
+      }
+      const evals = loadEvals();
+      const sid = currentUser ? currentUser.studentId : '-';
+      if (sid !== '-' && evals.some(e => String(e.studentId).trim() === String(sid).trim())) {
+        fb.textContent = `รหัสนักศึกษา ${sid} ได้ส่งผลการประเมินไปแล้ว (ป้องกันการส่งซ้ำ)`;
+        fb.className = 'text-sm font-medium text-amber-700';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const record = {
+        timestamp: new Date().toISOString(),
+        name: currentUser ? currentUser.name : 'ไม่ระบุชื่อ',
+        studentId: sid,
+        score: selectedScore,
+        comment: document.getElementById('eval-comment').value.trim()
+      };
+      evals.push(record);
+      saveEvals(evals);
+
+      const url = getWebhookURL();
+      if (url) {
+        try {
+          await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
+        } catch {}
+      }
+
+      document.getElementById('eval-comment').value = '';
+      selectedScore = null;
+      document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('selected-score-label').textContent = 'ยังไม่ได้เลือกคะแนน';
+      document.getElementById('selected-score-label').className = 'text-sm font-bold text-slate-500';
+      fb.textContent = 'บันทึกผลการประเมินเรียบร้อยแล้ว ขอบคุณค่ะ';
+      fb.className = 'text-sm font-medium text-emerald-700';
+      fb.classList.remove('hidden');
+      updateEvalUI();
+    }
+
+    function clearEvaluations() {
+      const pin = prompt('กรุณากรอก PIN ผู้ดูแลระบบเพื่อล้างข้อมูลประเมิน:');
+      if (pin !== ADMIN_PIN) { alert('PIN ไม่ถูกต้อง'); return; }
+      localStorage.removeItem(STORAGE_EVAL_KEY);
+      updateEvalUI();
+    }
+
+    function exportEvalCSV() {
+      const evals = loadEvals();
+      if (evals.length === 0) { alert('ยังไม่มีข้อมูลประเมินให้ Export'); return; }
+      const header = ['timestamp', 'name', 'student_id', 'score', 'comment'];
+      const rows = evals.map(e => [e.timestamp, e.name, e.studentId, e.score, e.comment || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'econ408_peer_evaluations.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSimJSON() {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        user: currentUser,
+        scenario: document.getElementById('scenario-select').value,
+        inputs: {
+          dp: Number(document.getElementById('in-dp').value),
+          income: Number(document.getElementById('in-income').value),
+          exp_shc: currentExp,
+          qual: Number(document.getElementById('in-qual').value),
+          access: Number(document.getElementById('in-access').value),
+          freq: Number(document.getElementById('in-freq').value)
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'econ408_sim_case.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
 
     function calcProbs(scKey, dp, income, exp, qual, access, freq) {
       const p = PARAMS[scKey];
       const lnIncC = Math.log(Math.max(1000, income)) - p.lnIncMean;
       const x = [1, dp - 20, lnIncC, exp, qual - 3, access - 3, freq - 4];
       const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
-      const v2 = dot(p.b2, x);
-      const v3 = dot(p.b3, x);
+      const v2 = dot(p.b2, x), v3 = dot(p.b3, x);
       const m = Math.max(0, v2, v3);
       const e1 = Math.exp(0 - m), e2 = Math.exp(v2 - m), e3 = Math.exp(v3 - m);
       const tot = e1 + e2 + e3;
@@ -333,7 +693,7 @@
     }
 
     function switchTab(tab) {
-      ['sim', 'policy', 'budget', 'docs'].forEach(t => {
+      ['sim', 'policy', 'budget', 'eval', 'docs'].forEach(t => {
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('tab-' + t);
         btn.classList.toggle('tab-active', t === tab);
@@ -341,25 +701,18 @@
       });
       if (tab === 'policy') updatePolicyPlanner();
       if (tab === 'budget') runBudgetLab();
+      if (tab === 'eval') updateEvalUI();
     }
 
     function setExp(val) {
       currentExp = val;
-      document.getElementById('btn-exp-0').className = val === 0
-        ? "py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium"
-        : "py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700";
-      document.getElementById('btn-exp-1').className = val === 1
-        ? "py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium"
-        : "py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700";
+      document.getElementById('btn-exp-0').className = val === 0 ? "py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium" : "py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700";
+      document.getElementById('btn-exp-1').className = val === 1 ? "py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium" : "py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700";
       runSimulation();
     }
 
     function fmtPct(x) { return (x * 100).toFixed(2) + '%'; }
-    function fmtDiff(cur, base) {
-      const d = (cur - base) * 100;
-      const sign = d >= 0 ? '+' : '';
-      return `เทียบค่าเริ่มต้น: ${sign}${d.toFixed(2)} จุด%`;
-    }
+    function fmtDiff(cur, base) { const d = (cur - base) * 100; return `เทียบค่าเริ่มต้น: ${d >= 0 ? '+' : ''}${d.toFixed(2)} จุด%`; }
 
     function runSimulation() {
       const scKey = document.getElementById('scenario-select').value;
@@ -374,6 +727,7 @@
       document.getElementById('val-qual').textContent = qual.toFixed(1);
       document.getElementById('val-access').textContent = access.toFixed(1);
       document.getElementById('val-freq').textContent = `${freq} ครั้ง`;
+      document.getElementById('income-edge-note').classList.toggle('hidden', income >= 10000 && income <= 60000);
 
       const res = calcProbs(scKey, dp, income, currentExp, qual, access, freq);
       const base = calcProbs('s2', 20, 23414, 1, 3.0, 3.0, 4);
@@ -385,60 +739,27 @@
       document.getElementById('diff-p2').textContent = fmtDiff(res.p2, base.p2);
       document.getElementById('diff-p3').textContent = fmtDiff(res.p3, base.p3);
 
-      // Interpretation
-      const topChoice = res.p1 >= res.p2 && res.p1 >= res.p3 ? 'คงซื้อ Fast Fashion'
-        : (res.p2 >= res.p3 ? 'เปลี่ยนไปซื้อเสื้อผ้ามือสอง' : 'ลดหรือเลื่อนการซื้อออกไป');
-      document.getElementById('interpret-box').innerHTML =
-        `<strong>สรุปผลจำลอง (${PARAMS[scKey].name}):</strong> ภายใต้เงื่อนไขที่คุณเลือก ทางเลือกที่มีความน่าจะเป็นสูงสุดคือ ` +
-        `<strong class="text-[#183660]">${topChoice}</strong> ` +
-        `โดยเมื่อเปรียบเทียบระหว่าง “การทดแทนด้วยมือสอง (${fmtPct(res.p2)})” กับ “การลด/เลื่อนการซื้อ (${fmtPct(res.p3)})” ` +
-        `พบว่า ${res.p3 > res.p2 ? 'ผู้บริโภคมีแนวโน้มชะลอการซื้อมากกว่าเปลี่ยนไปซื้อมือสอง' : 'ผู้บริโภคมีแนวโน้มเปลี่ยนไปซื้อมือสองมากกว่าการชะลอซื้อ'} ` +
-        `สะท้อนว่าปัจจัยด้าน <strong>ประสบการณ์เดิม (RRR = 2.2567)</strong> และ <strong>ความสะดวกในการเข้าถึง (RRR = 1.6092)</strong> เป็นตัวเร่งสำคัญ`;
+      const topChoice = res.p1 >= res.p2 && res.p1 >= res.p3 ? 'คงซื้อ Fast Fashion' : (res.p2 >= res.p3 ? 'เปลี่ยนไปซื้อเสื้อผ้ามือสอง' : 'ลดหรือเลื่อนการซื้อออกไป');
+      document.getElementById('interpret-box').innerHTML = `<strong>สรุปผลจำลอง (${PARAMS[scKey].name}):</strong> ทางเลือกที่มีความน่าจะเป็นสูงสุดคือ <strong class="text-[#183660]">${topChoice}</strong> (มือสอง ${fmtPct(res.p2)} เทียบกับ ลด/เลื่อนการซื้อ ${fmtPct(res.p3)})`;
 
-      // Update Bar Chart
       if (barChart) barChart.destroy();
       barChart = new Chart(document.getElementById('barChart'), {
         type: 'bar',
-        data: {
-          labels: ['1: Fast Fashion', '2: มือสอง', '3: ลด/เลื่อนซื้อ'],
-          datasets: [{
-            label: 'ความน่าจะเป็น (%)',
-            data: [(res.p1 * 100).toFixed(2), (res.p2 * 100).toFixed(2), (res.p3 * 100).toFixed(2)],
-            backgroundColor: ['#183660', '#059669', '#d97706'],
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, max: 100 } }
-        }
+        data: { labels: ['1: Fast Fashion', '2: มือสอง', '3: ลด/เลื่อนซื้อ'], datasets: [{ data: [(res.p1*100).toFixed(2), (res.p2*100).toFixed(2), (res.p3*100).toFixed(2)], backgroundColor: ['#183660', '#059669', '#d97706'], borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
       });
 
-      // Update Line Chart (0% to 50%)
-      const labels = [0, 10, 20, 30, 40, 50];
-      const s1 = [], s2 = [], s3 = [];
-      labels.forEach(pVal => {
-        const r = calcProbs(scKey, pVal, income, currentExp, qual, access, freq);
-        s1.push((r.p1 * 100).toFixed(2));
-        s2.push((r.p2 * 100).toFixed(2));
-        s3.push((r.p3 * 100).toFixed(2));
-      });
+      const labels = [0, 10, 20, 30, 40, 50], s1 = [], s2 = [], s3 = [];
+      labels.forEach(pVal => { const r = calcProbs(scKey, pVal, income, currentExp, qual, access, freq); s1.push((r.p1*100).toFixed(2)); s2.push((r.p2*100).toFixed(2)); s3.push((r.p3*100).toFixed(2)); });
       if (lineChart) lineChart.destroy();
       lineChart = new Chart(document.getElementById('lineChart'), {
         type: 'line',
-        data: {
-          labels: labels.map(l => `+${l}%`),
-          datasets: [
-            { label: '1: Fast Fashion', data: s1, borderColor: '#183660', tension: 0.25 },
-            { label: '2: มือสอง', data: s2, borderColor: '#059669', tension: 0.25 },
-            { label: '3: ลด/เลื่อนซื้อ', data: s3, borderColor: '#d97706', tension: 0.25 }
-          ]
-        },
-        options: {
-          responsive: true,
-          scales: { y: { beginAtZero: true, max: 100 } }
-        }
+        data: { labels: labels.map(l => `+${l}%`), datasets: [
+          { label: '1: Fast Fashion', data: s1, borderColor: '#183660', tension: 0.25 },
+          { label: '2: มือสอง', data: s2, borderColor: '#059669', tension: 0.25 },
+          { label: '3: ลด/เลื่อนซื้อ', data: s3, borderColor: '#d97706', tension: 0.25 }
+        ]},
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
       });
     }
 
@@ -456,51 +777,30 @@
       const target = Number(document.getElementById('pol-target').value);
       const dp = Number(document.getElementById('pol-dp').value);
       const addAcc = Number(document.getElementById('pol-acc').value);
-
       document.getElementById('val-target').textContent = `${target}%`;
       document.getElementById('val-pol-dp').textContent = `+${dp}%`;
       document.getElementById('val-pol-acc').textContent = `+${addAcc.toFixed(1)}`;
 
       const packages = [
-        { name: 'ฐานเดิม (Baseline +10%, ไม่มีประสบการณ์)', res: calcProbs('s2', 10, 23414, 0, 3.0, 3.0, 4) },
-        { name: `ราคาอย่างเดียว (+${dp}%, ไม่มีประสบการณ์)`, res: calcProbs('s2', dp, 23414, 0, 3.0, 3.0, 4) },
-        { name: `ราคา (+${dp}%) + เพิ่ม Access (+${addAcc.toFixed(1)})`, res: calcProbs('s2', dp, 23414, 0, 3.0, Math.min(5, 3.0 + addAcc), 4) },
-        { name: `ครบชุด: ราคา + Access + ประสบการณ์ซื้อครั้งแรก`, res: calcProbs('s2', dp, 23414, 1, 3.0, Math.min(5, 3.0 + addAcc), 4) }
+        { name: 'ฐานเดิม (+10%, ไม่มีประสบการณ์)', res: calcProbs('s2', 10, 23414, 0, 3.0, 3.0, 4) },
+        { name: `ราคาอย่างเดียว (+${dp}%)`, res: calcProbs('s2', dp, 23414, 0, 3.0, 3.0, 4) },
+        { name: `ราคา (+${dp}%) + Access (+${addAcc.toFixed(1)})`, res: calcProbs('s2', dp, 23414, 0, 3.0, Math.min(5, 3.0 + addAcc), 4) },
+        { name: `ครบชุด (+ประสบการณ์)`, res: calcProbs('s2', dp, 23414, 1, 3.0, Math.min(5, 3.0 + addAcc), 4) }
       ];
 
-      const tbody = document.getElementById('policy-tbody');
-      tbody.innerHTML = packages.map(pkg => {
-        const p2pct = pkg.res.p2 * 100;
-        const gap = p2pct - target;
+      document.getElementById('policy-tbody').innerHTML = packages.map(pkg => {
+        const gap = pkg.res.p2 * 100 - target;
         const badge = gap >= 0
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">ถึงเป้า (+${gap.toFixed(1)}%)</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">ขาด ${Math.abs(gap).toFixed(1)}%</span>`;
-        return `<tr class="hover:bg-slate-50">
-          <td class="p-2.5 font-medium">${pkg.name}</td>
-          <td class="p-2.5 text-center">${fmtPct(pkg.res.p1)}</td>
-          <td class="p-2.5 text-center font-bold text-emerald-700">${fmtPct(pkg.res.p2)}</td>
-          <td class="p-2.5 text-center">${fmtPct(pkg.res.p3)}</td>
-          <td class="p-2.5 text-center">${badge}</td>
-        </tr>`;
+        return `<tr><td class="p-2.5 font-medium">${pkg.name}</td><td class="p-2.5 text-center">${fmtPct(pkg.res.p1)}</td><td class="p-2.5 text-center font-bold text-emerald-700">${fmtPct(pkg.res.p2)}</td><td class="p-2.5 text-center">${fmtPct(pkg.res.p3)}</td><td class="p-2.5 text-center">${badge}</td></tr>`;
       }).join('');
 
       if (policyChart) policyChart.destroy();
       policyChart = new Chart(document.getElementById('policyChart'), {
         type: 'bar',
-        data: {
-          labels: ['ฐานเดิม', 'ราคาเดียว', 'ราคา+Access', 'ครบชุด'],
-          datasets: [{
-            label: 'สัดส่วนซื้อมือสอง (%)',
-            data: packages.map(p => (p.res.p2 * 100).toFixed(2)),
-            backgroundColor: ['#94a3b8', '#f59e0b', '#0ea5e9', '#059669'],
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, max: 60 } }
-        }
+        data: { labels: ['ฐานเดิม', 'ราคาเดียว', 'ราคา+Access', 'ครบชุด'], datasets: [{ data: packages.map(p => (p.res.p2*100).toFixed(2)), backgroundColor: ['#94a3b8', '#f59e0b', '#0ea5e9', '#059669'], borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 60 } } }
       });
     }
 
@@ -508,40 +808,23 @@
       const baseP = Math.max(300, Math.min(600, Number(document.getElementById('bud-base').value) || 400));
       const inc = Math.max(5000, Number(document.getElementById('bud-inc').value) || 15000);
       const exp = Number(document.getElementById('bud-exp').value);
-
-      const levels = [10, 20, 30];
-      const container = document.getElementById('budget-cards');
-      container.innerHTML = levels.map(dp => {
+      document.getElementById('budget-cards').innerHTML = [10, 20, 30].map(dp => {
         const newP = Math.round(baseP * (1 + dp / 100));
-        const deltaBaht = newP - baseP;
-        const sharePct = ((newP / inc) * 100).toFixed(2);
         const r = calcProbs('s2', dp, inc, exp, 3.0, 3.0, 4);
-        return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-            <div class="flex justify-between items-center">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#183660] text-white text-xs font-bold">ราคา +${dp}%</span>
-              <span class="text-xs text-slate-500">คิดเป็น ${sharePct}% ของรายได้</span>
-            </div>
-            <div class="text-2xl font-bold text-slate-800">${newP.toLocaleString()} บาท <span class="text-sm font-normal text-rose-600">(+${deltaBaht} บาท)</span></div>
-            <div class="border-t border-slate-200 pt-2 text-xs space-y-1">
-              <div class="flex justify-between"><span>คงซื้อ Fast Fashion:</span><strong>${fmtPct(r.p1)}</strong></div>
-              <div class="flex justify-between text-emerald-700"><span>เปลี่ยนไปซื้อมือสอง:</span><strong>${fmtPct(r.p2)}</strong></div>
-              <div class="flex justify-between text-amber-700"><span>ลดหรือเลื่อนการซื้อ:</span><strong>${fmtPct(r.p3)}</strong></div>
-            </div>
-          </div>`;
+        return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2"><div class="flex justify-between items-center"><span class="px-2.5 py-0.5 rounded-full bg-[#183660] text-white text-xs font-bold">ราคา +${dp}%</span><span class="text-xs text-slate-500">${((newP/inc)*100).toFixed(2)}% ของรายได้</span></div><div class="text-2xl font-bold text-slate-800">${newP.toLocaleString()} บาท <span class="text-sm font-normal text-rose-600">(+${newP-baseP} บาท)</span></div><div class="border-t border-slate-200 pt-2 text-xs space-y-1"><div class="flex justify-between"><span>คงซื้อ Fast Fashion:</span><strong>${fmtPct(r.p1)}</strong></div><div class="flex justify-between text-emerald-700"><span>เปลี่ยนไปซื้อมือสอง:</span><strong>${fmtPct(r.p2)}</strong></div><div class="flex justify-between text-amber-700"><span>ลดหรือเลื่อนการซื้อ:</span><strong>${fmtPct(r.p3)}</strong></div></div></div>`;
       }).join('');
     }
 
-    // Bind live input events
-    ['scenario-select', 'in-dp', 'in-income', 'in-qual', 'in-access', 'in-freq'].forEach(id => {
-      document.getElementById(id).addEventListener('input', runSimulation);
-    });
-    ['pol-target', 'pol-dp', 'pol-acc'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updatePolicyPlanner);
-    });
+    ['scenario-select', 'in-dp', 'in-income', 'in-qual', 'in-access', 'in-freq'].forEach(id => document.getElementById(id).addEventListener('input', runSimulation));
+    ['pol-target', 'pol-dp', 'pol-acc'].forEach(id => document.getElementById(id).addEventListener('input', updatePolicyPlanner));
 
-    // Init
-    runSimulation();
+    buildScoreButtons();
+    updateEvalUI();
+    updateCloudBadge();
+    try {
+      const savedUser = JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || 'null');
+      if (savedUser && savedUser.name && savedUser.studentId) { currentUser = savedUser; showApp(); }
+    } catch {}
   </script>
 </body>
 </html>

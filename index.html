@@ -3,828 +3,1526 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ECON408 DSS | ผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>ECON408 DSS — จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Noto Sans Thai', sans-serif; }
-    .tab-active {
-      border-bottom: 3px solid #183660;
-      color: #183660;
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #4338ca;
+      --primary-accent: #6366f1;
+      --primary-bg: #eef2ff;
+      --primary-border: #c7d2fe;
+      --blue-soft: #f0f9ff;
+      --blue-border: #bae6fd;
+      --blue-text: #0369a1;
+      --accent-blue: #0284c7;
+      --accent-green: #059669;
+      --accent-amber: #d97706;
+      --accent-red: #dc2626;
+      --rose-bg: #fff1f2;
+      --rose-text: #e11d48;
+      --rose-border: #fecdd3;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--slate-800);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== LOGIN SCREEN (Teal Card Design) ===== */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 32px 26px 26px;
+      border: 1px solid var(--slate-200);
+      border-top: 6px solid var(--primary);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .login-card h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .login-card p.subtitle {
+      font-size: 13.5px;
+      color: var(--slate-500);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .eval-status-banner {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .eval-status-banner .left-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 2px;
+    }
+    .eval-status-banner .left-sub {
+      font-size: 12.5px;
+      color: var(--blue-text);
+      line-height: 1.4;
+    }
+    .eval-status-banner .right-count {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .eval-status-banner .right-count .big {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .eval-status-banner .right-count .big span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+    .eval-status-banner .right-count .lbl {
+      font-size: 12px;
+      color: var(--blue-text);
+    }
+
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+    .form-group label .req { color: var(--rose-text); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--slate-300);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-outline {
+      background: #fff;
+      color: var(--slate-700);
+      border: 1px solid var(--slate-300);
+    }
+    .btn-outline:hover { background: var(--slate-50); }
+    .btn-danger {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+    }
+    .btn-danger:hover { background: #ffe4e6; }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-block { width: 100%; padding: 13px 18px; margin-top: 6px; }
+
+    .login-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-200);
+      font-size: 12px;
+      color: var(--slate-400);
+      line-height: 1.5;
+    }
+
+    /* ===== MAIN APP SHELL ===== */
+    #app { display: none; min-height: 100vh; flex-direction: column; }
+
+    header.app-header {
+      background: #fff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 16px 24px;
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-brand {
+      font-size: 13px;
+      color: var(--slate-500);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .header-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--slate-900);
+      line-height: 1.3;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pill-user {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+    .pill-btn {
+      background: #fff;
+      color: var(--slate-700);
+      border: 1px solid var(--slate-300);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: var(--slate-50); }
+    .pill-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #b45309;
+    }
+
+    main.container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 24px 48px;
+      flex: 1;
+    }
+
+    .academic-strip {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--slate-200);
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--slate-500);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Layout */
+    .card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .purpose-box {
+      background: var(--primary-bg);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--slate-700);
+      margin-bottom: 16px;
+    }
+    .purpose-box strong { color: var(--primary); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-sim { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+    @media (max-width: 960px) {
+      .grid-sim, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Controls */
+    .control-item { margin-bottom: 16px; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+    .control-value {
+      color: var(--primary);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .scenario-desc {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--slate-600);
+      background: var(--slate-100);
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-top: 4px solid var(--slate-300);
+    }
+    .kpi-card.ff { border-top-color: var(--slate-600); }
+    .kpi-card.shc { border-top-color: var(--primary); }
+    .kpi-card.red { border-top-color: var(--accent-amber); }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--slate-500); }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-delta { font-size: 12px; margin-top: 2px; font-weight: 600; }
+    .delta-up { color: var(--accent-green); }
+    .delta-down { color: var(--accent-red); }
+    .delta-flat { color: var(--slate-500); }
+
+    .interpret-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--slate-700);
+      margin-top: 14px;
+    }
+    .interpret-headline {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+    }
+    .interpret-box ul { margin-left: 18px; margin-top: 6px; }
+    .interpret-box li { margin-bottom: 4px; }
+
+    .chart-takeaway {
+      font-size: 13px;
+      color: var(--slate-600);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .chart-wrap { position: relative; height: 270px; width: 100%; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    th {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:nth-child(even) td { background: var(--slate-50); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-pass { background: #ecfdf5; color: #047857; }
+    .status-miss { background: var(--rose-bg); color: var(--rose-text); }
+
+    .pkg-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--slate-600);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .pkg-note ul { margin-left: 18px; margin-top: 6px; }
+    .pkg-note li { margin-bottom: 3px; }
+
+    /* Budget Lab Cards */
+    .budget-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .budget-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .shock-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .share-text { font-size: 12px; color: var(--slate-500); font-weight: 600; }
+    .budget-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 10px;
+    }
+    .budget-price span { font-size: 13px; color: var(--rose-text); font-weight: 600; margin-left: 4px; }
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--slate-200);
+    }
+    .budget-row:last-of-type { border-bottom: none; }
+    .budget-row.ff strong { color: var(--slate-800); }
+    .budget-row.shc strong { color: var(--primary); }
+    .budget-row.red strong { color: var(--accent-amber); }
+    .budget-summary {
+      margin-top: 12px;
+      padding: 9px 11px;
+      background: var(--slate-50);
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+      font-size: 12.5px;
+      color: var(--slate-700);
+      line-height: 1.45;
+    }
+
+    /* ===== EVALUATION TAB (Matching Screenshots) ===== */
+    .eval-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .eval-box-inner {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .rating-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+    .rating-selected-lbl {
+      color: var(--primary);
       font-weight: 700;
     }
-    input[type="range"] { accent-color: #183660; }
-    .score-btn.active {
-      background-color: #183660;
-      color: #ffffff;
-      border-color: #183660;
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .rate-btn {
+      padding: 13px 6px;
+      border: 1px solid var(--slate-300);
+      background: #fff;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--slate-800);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .rate-btn:hover { background: var(--primary-bg); border-color: var(--primary); }
+    .rate-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .rating-scale-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--slate-400);
+      margin-bottom: 16px;
+    }
+    .eval-stat-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .eval-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .eval-stat-label { font-size: 13.5px; color: var(--slate-500); font-weight: 600; }
+    .eval-stat-count { font-size: 16px; font-weight: 700; color: var(--slate-900); }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--slate-100);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+    .eval-avg-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .eval-avg-big {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--slate-900);
+      font-variant-numeric: tabular-nums;
+    }
+    .eval-avg-big span { font-size: 16px; color: var(--slate-400); font-weight: 600; }
+    .eval-pass-badge {
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 13px;
       font-weight: 700;
     }
+    .eval-pass-badge.no { background: var(--rose-bg); color: var(--rose-text); }
+    .eval-pass-badge.yes { background: #ecfdf5; color: #047857; }
+
+    /* Assumptions box in Tab 5 */
+    .assumptions-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13.5px;
+      color: #78350f;
+      margin-bottom: 18px;
+    }
+    .assumptions-box h3 {
+      font-size: 15px;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+    .assumptions-box ul { margin-left: 18px; margin-top: 6px; }
+    .assumptions-box li { margin-bottom: 4px; }
+
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: var(--slate-400);
+      border-top: 1px solid var(--slate-200);
+      background: #fff;
+    }
+
     @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff; }
+      #login-screen, .tabs-bar, .step-nav, .pill-btn, .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      body { background: #fff; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body>
 
-  <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-      <div class="bg-[#183660] text-white px-6 py-5">
-        <div class="text-xs uppercase tracking-wider text-blue-200 font-medium">ECON408 DSS • Assignment 4.2 (Full Edition)</div>
-        <h1 class="text-xl font-bold mt-1 leading-snug">จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</h1>
-        <p class="text-xs text-blue-100 mt-1">
-          ระบบสนับสนุนการตัดสินใจ (MNL Simulator + Policy Planner + Budget Lab + Peer Evaluation)
-        </p>
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</h1>
+      <p class="subtitle">
+        ระบบสนับสนุนการตัดสินใจ (Decision Support System) เพื่อวิเคราะห์การทดแทนสู่เสื้อผ้ามือสอง ด้วยแบบจำลอง Multinomial Logit (MNL) รายวิชา ECON408
+      </p>
+
+      <div class="eval-status-banner">
+        <div>
+          <div class="left-title">สถานะการประเมินจากเพื่อนนักศึกษา</div>
+          <div class="left-sub">เกณฑ์ผ่าน: มีผู้ประเมินอย่างน้อย 20 คน และคะแนนเฉลี่ย &gt; 5.00</div>
+        </div>
+        <div class="right-count">
+          <div class="big"><strong id="login-eval-count">0</strong> <span>คน</span></div>
+          <div class="lbl">ประเมินแล้ว</div>
+        </div>
       </div>
 
-      <div class="p-6 space-y-4">
-        <div class="rounded-xl bg-blue-50 border border-blue-200 p-3.5 flex items-center justify-between gap-3">
-          <div class="text-xs text-slate-700 leading-relaxed">
-            <div class="font-bold text-[#183660]">สถานะการประเมินจากเพื่อนนักศึกษา</div>
-            <div>เกณฑ์ผ่าน: อย่างน้อย 20 คน และคะแนนเฉลี่ย &gt; 5.00</div>
-            <div id="sync-status-login" class="text-[11px] text-slate-500 mt-0.5">โหมด: Local + Cloud Sync (ถ้าตั้งค่า)</div>
-          </div>
-          <div class="text-right shrink-0">
-            <div id="login-eval-count" class="text-2xl font-bold text-[#183660]">0 คน</div>
-            <div class="text-[11px] text-slate-500">ประเมินแล้ว</div>
-          </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="user-name">ชื่อ-นามสกุล <span class="req">*</span></label>
+          <input type="text" id="user-name" placeholder="เช่น สมชาย ใจดี" required />
         </div>
-
-        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
-          <div>
-            <label for="login-name" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล *</label>
-            <input id="login-name" type="text" required placeholder="เช่น ณิรัตน์ศิธร จิณวงษ์"
-              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#183660]" />
-          </div>
-          <div>
-            <label for="login-id" class="block text-sm font-semibold text-slate-700 mb-1">รหัสนักศึกษา *</label>
-            <input id="login-id" type="text" required placeholder="เช่น 661610xxx"
-              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#183660]" />
-          </div>
-          <button type="submit"
-            class="w-full bg-[#183660] hover:bg-[#102542] text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
-            เข้าสู่แบบจำลอง (Start Simulation)
-          </button>
-        </form>
-
-        <div class="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 leading-relaxed">
-          <strong>Synthetic Data Notice:</strong> พารามิเตอร์ทั้งหมดอิงจากข้อมูลสังเคราะห์ (N = 180 × 3 = 540, Scenario 2: Realistic) เพื่อทดสอบระเบียบวิธี MNL ไม่ใช่ข้อมูลจริงจากประชากร
+        <div class="form-group">
+          <label for="user-id">รหัสนักศึกษา <span class="req">*</span></label>
+          <input type="text" id="user-id" placeholder="เช่น 651610000" required />
         </div>
+        <button type="submit" class="btn btn-primary btn-block">เข้าสู่แบบจำลอง (Start Simulation)</button>
+      </form>
 
-        <div class="border-t border-slate-200 pt-3 text-center text-[11px] text-slate-500 leading-relaxed">
-          ผู้พัฒนา: ณิรัตน์ศิธร จิณวงษ์ — คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่
-        </div>
+      <div class="login-footer">
+        ผู้พัฒนา: ณิรัตน์ศิธร จิณวงษ์ — คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่<br />
+        ข้อมูลที่ใช้ในระบบเป็นข้อมูลสังเคราะห์ (Synthetic Data) เพื่อการศึกษา
       </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN APP ==================== -->
-  <div id="app-screen" class="hidden min-h-screen">
-    <header class="bg-[#183660] text-white shadow-md">
-      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <div class="text-xs text-blue-200 font-medium">ECON408 DSS | Fast Fashion & Second-Hand Clothing</div>
-          <h1 class="text-lg md:text-xl font-bold mt-0.5">จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</h1>
-          <div class="flex flex-wrap items-center gap-2 mt-2">
-            <span id="user-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-xs font-medium">ผู้ใช้งาน: -</span>
-            <button onclick="switchUser()" class="no-print px-3 py-1 rounded-full bg-white text-[#183660] hover:bg-blue-50 text-xs font-semibold transition">เปลี่ยนผู้ใช้งาน</button>
-            <button onclick="window.print()" class="no-print px-3 py-1 rounded-full bg-blue-900/80 border border-blue-300/40 hover:bg-blue-900 text-xs font-semibold transition">พิมพ์ / บันทึก PDF</button>
+  <!-- ===== MAIN APP ===== -->
+  <div id="app">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div>
+            <div class="header-brand">ECON408 DSS | Fast Fashion &amp; Second-Hand Clothing</div>
+            <div class="header-title">
+              <h1>จำลองผลกระทบการขึ้นราคา Fast Fashion ต่อเสื้อผ้ามือสอง</h1>
+            </div>
+          </div>
+          <div class="header-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="pill pill-amber">Synthetic Data</span>
+            <button class="pill-btn no-print" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 items-center">
-          <span id="cloud-pill" class="px-3 py-1 rounded-full bg-slate-800/70 border border-blue-300/40 text-blue-100 text-xs font-medium">Local Storage</span>
-          <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-100 text-xs font-medium">Synthetic Data Notice</span>
+        <div class="header-meta">
+          <span class="pill pill-user" id="badge-user">ผู้ใช้งาน: -</span>
+          <button class="pill-btn no-print" id="btn-switch-user">เปลี่ยนผู้ใช้งาน</button>
         </div>
       </div>
     </header>
 
-    <div class="max-w-6xl mx-auto px-4 mt-4">
-      <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-3 rounded-r-lg text-xs md:text-sm shadow-sm">
-        <strong>หมายเหตุความซื่อสัตย์ทางวิชาการ:</strong> ผลลัพธ์คำนวณจากแบบจำลอง <strong>Multinomial Logit (MNL)</strong> บน <strong>ข้อมูลสังเคราะห์ (Scenario 2: Realistic)</strong> จากบทที่ 4–5 รายวิชา ECON408 ไม่ใช่ข้อมูลจริงจากประชากร
+    <main class="container">
+      <!-- Academic Integrity Strip -->
+      <div class="academic-strip">
+        <strong>หมายเหตุความซื่อสัตย์ทางวิชาการ:</strong> ผลลัพธ์ในระบบนี้คำนวณจากแบบจำลอง Multinomial Logit (MNL) ที่อิงข้อมูลสังเคราะห์ (Scenario 2: Realistic) จากบทที่ 4–5 ของรายวิชา ECON408 เพื่อการศึกษาและทดสอบระเบียบวิธีวิจัย ไม่ใช่ข้อมูลจริงจากประชากร
       </div>
-    </div>
 
-    <div class="max-w-6xl mx-auto px-4 mt-5 no-print">
-      <div class="flex flex-wrap border-b border-slate-200 bg-white rounded-t-xl px-3 pt-2 gap-1 md:gap-4 shadow-sm">
-        <button onclick="switchTab('sim')" id="tab-sim" class="px-3 py-2.5 text-sm tab-active transition">1. MNL Simulator</button>
-        <button onclick="switchTab('policy')" id="tab-policy" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">2. Policy Planner</button>
-        <button onclick="switchTab('budget')" id="tab-budget" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">3. Budget Lab</button>
-        <button onclick="switchTab('eval')" id="tab-eval" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">4. ประเมินผล (1–10)</button>
-        <button onclick="switchTab('docs')" id="tab-docs" class="px-3 py-2.5 text-sm text-slate-600 hover:text-[#183660] transition">5. สถิติ & คู่มือ</button>
-      </div>
-    </div>
-
-    <main class="max-w-6xl mx-auto px-4 pb-12 space-y-6">
+      <!-- Tabs -->
+      <nav class="tabs-bar" aria-label="เมนูหลัก">
+        <button class="tab-btn active" data-tab="tab-sim">1. MNL Simulator</button>
+        <button class="tab-btn" data-tab="tab-policy">2. Policy Planner</button>
+        <button class="tab-btn" data-tab="tab-budget">3. Budget Lab</button>
+        <button class="tab-btn" data-tab="tab-eval">4. ประเมินผล (1–10)</button>
+        <button class="tab-btn" data-tab="tab-stats">5. สถิติ &amp; คู่มือ</button>
+      </nav>
 
       <!-- TAB 1: MNL SIMULATOR -->
-      <section id="panel-sim" class="bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-4 space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-base font-bold text-[#183660]">ปรับตัวแปรนำเข้า</h2>
-              <select id="scenario-select" class="text-xs border border-slate-300 rounded-md px-2 py-1 bg-white">
-                <option value="s2" selected>Scenario 2: Realistic</option>
-                <option value="s1">Scenario 1: Ideal</option>
-              </select>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-sm mb-1">
-                <label for="in-dp" class="font-medium">การปรับขึ้นราคา (%ΔP₁)</label>
-                <span id="val-dp" class="font-bold text-[#183660]">+20%</span>
-              </div>
-              <input type="range" id="in-dp" min="0" max="50" step="1" value="20" class="w-full" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-sm mb-1">
-                <label for="in-income" class="font-medium">รายได้ต่อเดือน (บาท)</label>
-                <span id="val-income" class="font-bold text-[#183660]">23,414 บาท</span>
-              </div>
-              <input type="range" id="in-income" min="6000" max="100000" step="500" value="23414" class="w-full" />
-              <div id="income-edge-note" class="text-[11px] text-amber-700 mt-0.5 hidden">หมายเหตุ: รายได้อยู่นอกช่วงฐานกลาง (6,000–100,000 บาท)</div>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium mb-1">ประสบการณ์ซื้อมือสอง (exp_shc)</label>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" id="btn-exp-0" onclick="setExp(0)" class="py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700">ไม่เคย (0)</button>
-                <button type="button" id="btn-exp-1" onclick="setExp(1)" class="py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium">เคยซื้อ (1)</button>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-sm mb-1">
-                <label for="in-qual" class="font-medium">คุณภาพ/ความสะอาด (1–5)</label>
-                <span id="val-qual" class="font-bold text-[#183660]">3.0</span>
-              </div>
-              <input type="range" id="in-qual" min="1" max="5" step="0.1" value="3.0" class="w-full" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-sm mb-1">
-                <label for="in-access" class="font-medium">ความสะดวกในการเข้าถึง (1–5)</label>
-                <span id="val-access" class="font-bold text-[#183660]">3.0</span>
-              </div>
-              <input type="range" id="in-access" min="1" max="5" step="0.1" value="3.0" class="w-full" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-sm mb-1">
-                <label for="in-freq" class="font-medium">ความถี่การซื้อ 6 เดือน (ครั้ง)</label>
-                <span id="val-freq" class="font-bold text-[#183660]">4 ครั้ง</span>
-              </div>
-              <input type="range" id="in-freq" min="1" max="12" step="1" value="4" class="w-full" />
-            </div>
-
-            <div class="flex gap-2 pt-2 no-print">
-              <button onclick="runSimulation()" class="flex-1 bg-[#183660] hover:bg-[#102542] text-white py-2 rounded-lg text-sm font-semibold">Run Simulation</button>
-              <button onclick="resetDefaults()" class="px-4 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 py-2 rounded-lg text-sm font-medium">Reset</button>
-            </div>
+      <section id="tab-sim" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. MNL Simulator: แบบจำลองการตัดสินใจเลือกซื้อของผู้บริโภค</h2>
+            <button class="btn btn-outline btn-sm no-print" id="btn-reset-sim">รีเซ็ตค่าฐาน</button>
+          </div>
+          <div class="purpose-box">
+            <strong>ทำเพื่ออะไร:</strong> เพื่อจำลองพฤติกรรมการเลือกซื้อของผู้บริโภค (คงซื้อ Fast Fashion / เปลี่ยนไปซื้อมือสอง / ลดหรือเลื่อนการซื้อ) เมื่อราคา Fast Fashion และคุณลักษณะของผู้บริโภคเปลี่ยนแปลง
           </div>
 
-          <div class="lg:col-span-8 space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/70">
-                <div class="text-xs text-blue-700 font-medium">ทางเลือกที่ 1 (Base)</div>
-                <div class="text-sm font-semibold text-slate-700 mt-0.5">คงซื้อ Fast Fashion</div>
-                <div id="kpi-p1" class="text-3xl font-bold text-[#183660] mt-2">--%</div>
-                <div id="diff-p1" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
+          <div class="grid-sim">
+            <div>
+              <div class="control-item">
+                <div class="control-label">
+                  <label for="sim-scenario">บริบทชุดพารามิเตอร์ (Scenario)</label>
+                </div>
+                <select id="sim-scenario" style="width:100%; padding:9px 12px; border:1px solid var(--slate-300); border-radius:10px; font-family:inherit; font-size:13.5px;">
+                  <option value="realistic" selected>Scenario 2: Realistic (Default — ค่าหลัก)</option>
+                  <option value="ideal">Scenario 1: Ideal (Ref — ตัวเทียบอ้างอิง)</option>
+                </select>
+                <div class="scenario-desc" id="scenario-desc"></div>
               </div>
-              <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70">
-                <div class="text-xs text-emerald-700 font-medium">ทางเลือกที่ 2 (Substitution)</div>
-                <div class="text-sm font-semibold text-slate-700 mt-0.5">เปลี่ยนไปซื้อมือสอง</div>
-                <div id="kpi-p2" class="text-3xl font-bold text-emerald-700 mt-2">--%</div>
-                <div id="diff-p2" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
+
+              <div class="control-item">
+                <div class="control-label">
+                  <span>การปรับขึ้นราคา Fast Fashion</span>
+                  <span class="control-value" id="val-price">+20%</span>
+                </div>
+                <input type="range" id="sim-price" min="0" max="50" step="5" value="20" />
               </div>
-              <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/70">
-                <div class="text-xs text-amber-800 font-medium">ทางเลือกที่ 3 (Delay)</div>
-                <div class="text-sm font-semibold text-slate-700 mt-0.5">ลดหรือเลื่อนการซื้อ</div>
-                <div id="kpi-p3" class="text-3xl font-bold text-amber-700 mt-2">--%</div>
-                <div id="diff-p3" class="text-xs text-slate-500 mt-1">เทียบค่าเริ่มต้น: --</div>
+
+              <div class="control-item">
+                <div class="control-label">
+                  <span>รายได้ต่อเดือน (บาท)</span>
+                  <span class="control-value" id="val-income">23,414 บาท</span>
+                </div>
+                <input type="range" id="sim-income" min="5000" max="60000" step="1000" value="23414" />
+              </div>
+
+              <div class="control-item">
+                <div class="control-label">
+                  <span>ความสะดวกในการเข้าถึงมือสอง (Access)</span>
+                  <span class="control-value" id="val-access">3.0 / 5.0</span>
+                </div>
+                <input type="range" id="sim-access" min="1" max="5" step="0.5" value="3.0" />
+              </div>
+
+              <div class="control-item">
+                <div class="control-label">
+                  <span>การรับรู้คุณภาพมือสอง (Quality)</span>
+                  <span class="control-value" id="val-quality">3.0 / 5.0</span>
+                </div>
+                <input type="range" id="sim-quality" min="1" max="5" step="0.5" value="3.0" />
+              </div>
+
+              <div class="control-item">
+                <div class="control-label">
+                  <span>ความถี่การซื้อเสื้อผ้าเดิม (ครั้ง/ปี)</span>
+                  <span class="control-value" id="val-freq">4 ครั้ง</span>
+                </div>
+                <input type="range" id="sim-freq" min="1" max="12" step="1" value="4" />
+              </div>
+
+              <div class="control-item">
+                <div class="control-label">
+                  <label for="sim-exp">ประสบการณ์ซื้อมือสองเดิม (exp_shc)</label>
+                </div>
+                <select id="sim-exp" style="width:100%; padding:9px 12px; border:1px solid var(--slate-300); border-radius:10px; font-family:inherit; font-size:13.5px;">
+                  <option value="0">ยังไม่เคยซื้อมือสอง (exp_shc = 0)</option>
+                  <option value="1" selected>เคยซื้อมือสองแล้ว (exp_shc = 1)</option>
+                </select>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <h3 class="text-sm font-bold text-slate-700 mb-2">ความน่าจะเป็นคาดการณ์ (ปัจจุบัน)</h3>
-                <canvas id="barChart" height="200"></canvas>
+            <div>
+              <div class="grid-3" style="margin-bottom: 16px;">
+                <div class="kpi-card ff">
+                  <div class="kpi-label">คงซื้อ Fast Fashion</div>
+                  <div class="kpi-value" id="kpi-ff">0.00%</div>
+                  <div class="kpi-delta delta-flat" id="delta-ff">เทียบฐาน: 0.00 pp</div>
+                </div>
+                <div class="kpi-card shc">
+                  <div class="kpi-label">เปลี่ยนไปซื้อมือสอง</div>
+                  <div class="kpi-value" id="kpi-shc">0.00%</div>
+                  <div class="kpi-delta delta-flat" id="delta-shc">เทียบฐาน: 0.00 pp</div>
+                </div>
+                <div class="kpi-card red">
+                  <div class="kpi-label">ลดหรือเลื่อนการซื้อ</div>
+                  <div class="kpi-value" id="kpi-red">0.00%</div>
+                  <div class="kpi-delta delta-flat" id="delta-red">เทียบฐาน: 0.00 pp</div>
+                </div>
               </div>
-              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <h3 class="text-sm font-bold text-slate-700 mb-2">เส้นแนวโน้มตามระดับราคา (0%–50%)</h3>
-                <canvas id="lineChart" height="200"></canvas>
-              </div>
-            </div>
 
-            <div id="interpret-box" class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-slate-800 leading-relaxed"></div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
-              <div class="flex flex-wrap gap-2">
-                <button onclick="exportSimJSON()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">Export เคสจำลอง (JSON)</button>
-                <button onclick="switchTab('policy')" class="px-3.5 py-2 rounded-lg border border-[#183660] text-[#183660] hover:bg-blue-50 text-xs font-semibold">ไป Policy Planner →</button>
+              <div class="chart-takeaway">
+                เส้นแนวโน้มแสดงการเปลี่ยนสัดส่วนทั้ง 3 ทางเลือกเมื่อราคา Fast Fashion ปรับขึ้นตั้งแต่ 0% ถึง 50%
               </div>
-              <button onclick="switchTab('eval')" class="px-4 py-2 rounded-lg bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold">ไปหน้าประเมินผล (1–10) →</button>
+              <div class="chart-wrap">
+                <canvas id="simChart"></canvas>
+              </div>
+
+              <div class="interpret-box" id="sim-interpret"></div>
             </div>
           </div>
+        </div>
+
+        <div class="step-nav">
+          <span>ขั้นที่ 1 จาก 3: ทดลองปรับค่าตัวแปรหลัก</span>
+          <button class="btn btn-primary" onclick="goTab('tab-policy')">ไป Policy Planner →</button>
         </div>
       </section>
 
       <!-- TAB 2: POLICY PLANNER -->
-      <section id="panel-policy" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-[#183660]">Policy & Retail Planner: เปรียบเทียบมาตรการส่งเสริมเสื้อผ้ามือสอง</h2>
-          <span class="text-xs text-slate-500">หมายเหตุ: Access ถูกจำกัดเพดานสูงสุดที่ 5.0 ตามมาตรวัด</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-medium">เป้าหมายสัดส่วนมือสอง (%)</label>
-              <span id="val-target" class="font-bold text-[#183660]">25%</span>
-            </div>
-            <input type="range" id="pol-target" min="10" max="60" step="1" value="25" class="w-full" />
+      <section id="tab-policy" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Policy &amp; Retail Planner: เปรียบเทียบมาตรการส่งเสริมเสื้อผ้ามือสอง</h2>
+            <span style="font-size:12.5px; color:var(--slate-500); font-weight:600;">
+              หมายเหตุ: ค่าฐานเริ่มต้นของ Access อยู่ที่ 3.0 จึงปรับเพิ่มได้สูงสุด +2.0 เพื่อไม่ให้เกินเพดาน 5.0 ตามมาตรวัด
+            </span>
           </div>
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-medium">การปรับขึ้นราคา Fast Fashion</label>
-              <span id="val-pol-dp" class="font-bold text-[#183660]">+20%</span>
-            </div>
-            <input type="range" id="pol-dp" min="10" max="40" step="5" value="20" class="w-full" />
+          <div class="purpose-box">
+            <strong>ทำเพื่ออะไร:</strong> เพื่อเปรียบเทียบประสิทธิผลของมาตรการเชิงนโยบายและกลยุทธ์ค้าปลีก (เช่น การปรับราคา การยกระดับความสะดวกในการเข้าถึง และการสร้างประสบการณ์ทดลอง) ว่าชุดมาตรการใดช่วยผลักดันสัดส่วนเสื้อผ้ามือสองให้ถึงเป้าหมายได้ดีที่สุด
           </div>
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-medium">ยกระดับ Access (+คะแนน)</label>
-              <span id="val-pol-acc" class="font-bold text-[#183660]">+1.0</span>
+
+          <div class="grid-3" style="margin-bottom: 18px;">
+            <div class="control-item">
+              <div class="control-label">
+                <span>เป้าหมายสัดส่วนมือสอง (%)</span>
+                <span class="control-value" id="pol-val-target">21%</span>
+              </div>
+              <input type="range" id="pol-target" min="10" max="50" step="1" value="21" />
             </div>
-            <input type="range" id="pol-acc" min="0" max="2" step="0.2" value="1.0" class="w-full" />
+            <div class="control-item">
+              <div class="control-label">
+                <span>การปรับขึ้นราคา Fast Fashion</span>
+                <span class="control-value" id="pol-val-price">+25%</span>
+              </div>
+              <input type="range" id="pol-price" min="0" max="50" step="5" value="25" />
+            </div>
+            <div class="control-item">
+              <div class="control-label">
+                <span>เพิ่มความสะดวกในการเข้าถึง (Access)</span>
+                <span class="control-value" id="pol-val-access">+2.0</span>
+              </div>
+              <input type="range" id="pol-access" min="0" max="2" step="0.5" value="2.0" />
+            </div>
           </div>
+
+          <div class="grid-2" style="align-items: start;">
+            <div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ชุดมาตรการจำลอง</th>
+                      <th class="num">Fast Fashion</th>
+                      <th class="num">มือสอง</th>
+                      <th class="num">ลด/เลื่อนซื้อ</th>
+                      <th style="text-align:center;">เทียบเป้าหมาย</th>
+                    </tr>
+                  </thead>
+                  <tbody id="policy-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="pkg-note">
+                <strong>คำอธิบายชุดมาตรการในตาราง:</strong>
+                <ul>
+                  <li><strong>ฐานอ้างอิง (+10%, ยังไม่เคยซื้อมือสอง):</strong> จุดเทียบต้นทางที่ราคาขยับน้อยและผู้บริโภคยังไม่มีประสบการณ์ซื้อ (<code>exp_shc = 0</code>)</li>
+                  <li><strong>ปรับเฉพาะราคา:</strong> วัดผลของแรงกระแทกด้านราคาเพียงอย่างเดียว โดยคงความสะดวกในการเข้าถึงไว้ที่ฐาน (<code>3.0</code>)</li>
+                  <li><strong>ราคา + เพิ่มการเข้าถึง:</strong> ผสานการขึ้นราคากับการเพิ่มความสะดวก/ความน่าเชื่อถือในการเข้าถึงร้านมือสอง (ไม่เกินเพดาน <code>5.0</code>)</li>
+                  <li><strong>ผสานทุกปัจจัย (+มีประสบการณ์เดิม):</strong> กรณีรวมราคา การเข้าถึง และฐานผู้บริโภคที่เคยซื้อมือสอง (<code>exp_shc = 1</code>)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div>
+              <div class="chart-takeaway">
+                เปรียบเทียบสัดส่วนการเลือกซื้อมือสองระหว่าง 4 ชุดมาตรการเทียบกับเป้าหมายที่ตั้งไว้
+              </div>
+              <div class="chart-wrap">
+                <canvas id="policyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="interpret-box" id="policy-interpret"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-7 overflow-x-auto">
-            <table class="w-full text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
-              <thead class="bg-[#183660] text-white">
-                <tr>
-                  <th class="p-2.5 text-left">แพ็กเกจมาตรการ</th>
-                  <th class="p-2.5 text-center">Fast Fashion</th>
-                  <th class="p-2.5 text-center">มือสอง</th>
-                  <th class="p-2.5 text-center">ลด/เลื่อนซื้อ</th>
-                  <th class="p-2.5 text-center">เทียบเป้าหมาย</th>
-                </tr>
-              </thead>
-              <tbody id="policy-tbody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-          <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <h3 class="text-sm font-bold text-slate-700 mb-2">เปรียบเทียบสัดส่วนทางเลือกที่ 2 (มือสอง)</h3>
-            <canvas id="policyChart" height="200"></canvas>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
-          <button onclick="switchTab('budget')" class="px-4 py-2 rounded-lg border border-[#183660] text-[#183660] hover:bg-blue-50 text-sm font-semibold">ไป Budget Lab →</button>
-          <button onclick="switchTab('eval')" class="px-4 py-2 rounded-lg bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold">ไปหน้าประเมินผล (1–10) →</button>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="goTab('tab-sim')">← กลับไป MNL Simulator</button>
+          <button class="btn btn-primary" onclick="goTab('tab-budget')">ไป Budget Lab →</button>
         </div>
       </section>
 
       <!-- TAB 3: BUDGET LAB -->
-      <section id="panel-budget" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5">
-        <h2 class="text-lg font-bold text-[#183660]">Consumer Budget & Price-Shock Lab</h2>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div>
-            <label class="block text-sm font-medium mb-1">ราคาฐานปกติ (300–600 บาท)</label>
-            <input type="number" id="bud-base" min="300" max="600" step="10" value="400" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+      <section id="tab-budget" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">3. Consumer Budget &amp; Price-Shock Lab</h2>
           </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">รายได้ต่อเดือน (บาท)</label>
-            <input type="number" id="bud-inc" min="5000" max="200000" step="1000" value="15000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+          <div class="purpose-box">
+            <strong>ทำเพื่ออะไร:</strong> เพื่อวิเคราะห์ผลกระทบจากการปรับขึ้นราคาต่อภาระงบประมาณต่อหน่วยเมื่อเทียบกับรายได้ต่อเดือน (budget share) และดูจุดเปลี่ยนที่ผู้บริโภคเริ่มลด/เลื่อนการซื้อหรือหันไปซื้อมือสอง
           </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">เคยซื้อมือสองหรือไม่?</label>
-            <select id="bud-exp" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
-              <option value="1">เคยซื้อ</option>
-              <option value="0">ไม่เคยซื้อ</option>
-            </select>
+
+          <div class="grid-3" style="margin-bottom: 18px; align-items: end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bud-base-price">ราคาฐานปกติ (300–600 บาท)</label>
+              <input type="number" id="bud-base-price" min="300" max="600" step="10" value="400" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bud-income">รายได้ต่อเดือน (บาท)</label>
+              <input type="number" id="bud-income" min="5000" max="100000" step="500" value="10000" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bud-exp">เคยซื้อมือสองหรือไม่?</label>
+              <select id="bud-exp">
+                <option value="1" selected>เคยซื้อ (exp_shc = 1)</option>
+                <option value="0">ยังไม่เคยซื้อ (exp_shc = 0)</option>
+              </select>
+            </div>
           </div>
-          <div class="flex items-end">
-            <button onclick="runBudgetLab()" class="w-full bg-[#183660] hover:bg-[#102542] text-white py-2 rounded-lg text-sm font-semibold">คำนวณเปรียบเทียบ</button>
+
+          <div class="grid-3" id="budget-cards"></div>
+
+          <div class="interpret-box" style="margin-top: 16px;">
+            <div class="interpret-headline">หมายเหตุการอ่านค่า (Reading Guide)</div>
+            <p>ร้อยละของรายได้ในแต่ละกล่องคำนวณจาก <strong>ราคาสินค้าต่อชิ้นหลังปรับ ÷ รายได้ต่อเดือน</strong> (ไม่ได้สะท้อนงบประมาณซื้อเสื้อผ้าทั้งหมดในหนึ่งเดือน) และคำนวณภายใต้สมมติฐานที่ตรึงคุณภาพ (<code>3.0</code>) ความสะดวกในการเข้าถึง (<code>3.0</code>) และความถี่การซื้อ (<code>4</code> ครั้ง/ปี) ไว้ที่ระดับฐาน</p>
           </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="budget-cards"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
-          <div class="text-sm text-slate-700">ทดสอบครบทั้ง 3 โมดูลแล้ว กรุณาให้คะแนนแบบจำลองก่อนจบ</div>
-          <button onclick="switchTab('eval')" class="px-4 py-2 rounded-lg bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold">ไปหน้าประเมินผล (1–10) →</button>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="goTab('tab-policy')">← กลับไป Policy Planner</button>
+          <button class="btn btn-primary" onclick="goTab('tab-eval')">ไปหน้าประเมินผล (1–10) →</button>
         </div>
       </section>
 
-      <!-- TAB 4: MODEL EVALUATION (1-10) -->
-      <section id="panel-eval" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <h2 class="text-lg font-bold text-[#183660]">ประเมินแบบจำลอง (Model Evaluation: 1–10 คะแนน)</h2>
-            <p class="text-sm text-slate-600 mt-0.5">กรุณาให้คะแนนความถูกต้อง ประโยชน์ และความง่ายในการใช้งาน (1 = ต้องปรับปรุงมาก, 10 = ดีเยี่ยม)</p>
-          </div>
-          <div class="flex flex-wrap gap-2 no-print">
-            <button onclick="syncFromCloud()" class="px-3.5 py-2 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-sm font-semibold text-[#183660]">Sync ผลกลาง</button>
-            <button onclick="exportEvalCSV()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700">Export ผลประเมิน (CSV)</button>
-            <button onclick="clearEvaluations()" class="px-3.5 py-2 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-700">ล้างข้อมูล (Admin)</button>
-          </div>
-        </div>
+      <!-- TAB 4: EVALUATION (Matching Teal Screenshot Design) -->
+      <section id="tab-eval" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">ประเมินแบบจำลอง (Model Evaluation: 1–10 คะแนน)</h2>
+          <p style="font-size:13.5px; color:var(--slate-500); margin-top: 6px;">
+            กรุณาให้คะแนนความถูกต้อง ประโยชน์ และความง่ายในการใช้งานของแบบจำลอง (1 = ต้องปรับปรุงมาก, 10 = ดีเยี่ยม)
+          </p>
 
-        <!-- Optional Cloud Webhook Config -->
-        <details class="bg-slate-50 border border-slate-200 rounded-xl p-4 no-print">
-          <summary class="text-xs font-bold text-[#183660] cursor-pointer">ตั้งค่าฐานข้อมูลกลางข้ามเครื่อง (Google Apps Script Web App URL — ไม่บังคับ)</summary>
-          <div class="mt-3 flex flex-col sm:flex-row gap-2">
-            <input id="webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
-            <button onclick="saveWebhookURL()" class="px-4 py-1.5 rounded-lg bg-[#183660] text-white text-xs font-semibold">บันทึก URL</button>
+          <div class="eval-actions-row">
+            <button class="btn btn-outline btn-sm" id="btn-export-csv">Export ผลประเมิน (CSV)</button>
+            <button class="btn btn-danger btn-sm" id="btn-clear-data">ล้างข้อมูลประเมิน</button>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1.5">หากตั้งค่า URL ไว้ ระบบจะส่งและดึงคะแนนจากเพื่อนทั้ง 20 คนข้ามเครื่องอัตโนมัติ (พร้อมสำรองใน localStorage)</p>
-        </details>
 
-        <div class="bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-semibold text-slate-700">เลือกคะแนนประเมิน (1–10 คะแนน)</span>
-            <span id="selected-score-label" class="text-sm font-bold text-slate-500">ยังไม่ได้เลือกคะแนน</span>
-          </div>
-          <div id="score-buttons" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
-          <div class="flex justify-between text-xs text-slate-500">
-            <span>1 = ต้องปรับปรุงมาก</span>
-            <span>10 = ดีเยี่ยม</span>
-          </div>
-          <div>
-            <label for="eval-comment" class="block text-sm font-semibold text-slate-700 mb-1">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</label>
-            <textarea id="eval-comment" rows="3" placeholder="พิมพ์ความคิดเห็นหรือข้อเสนอแนะเพื่อปรับปรุงแบบจำลอง..."
-              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#183660]"></textarea>
-          </div>
-          <div class="flex justify-end no-print">
-            <button onclick="submitEvaluation()" class="px-6 py-2.5 rounded-xl bg-[#183660] hover:bg-[#102542] text-white text-sm font-semibold transition">ส่งผลการประเมิน</button>
-          </div>
-          <div id="eval-feedback" class="text-sm font-medium text-emerald-700 hidden"></div>
-        </div>
+          <div class="eval-box-inner">
+            <form id="eval-form">
+              <div class="rating-header">
+                <span>เลือกคะแนนประเมิน (1–10 คะแนน)</span>
+                <span class="rating-selected-lbl" id="selected-score-lbl">ยังไม่ได้เลือกคะแนน</span>
+              </div>
+              <div class="rating-grid" id="rating-grid"></div>
+              <input type="hidden" id="eval-score" value="" />
+              <div class="rating-scale-hint">
+                <span>1 = ต้องปรับปรุงมาก</span>
+                <span>10 = ดีเยี่ยม</span>
+              </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-xl border border-slate-200 bg-white p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold text-slate-600">จำนวนผู้ประเมินทั้งหมด</span>
-              <span id="eval-count-label" class="text-2xl font-bold text-[#183660]">0 / 20 คน</span>
+              <div class="form-group">
+                <label for="eval-comment">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</label>
+                <textarea id="eval-comment" rows="3" placeholder="พิมพ์ความคิดเห็นหรือข้อเสนอแนะเพื่อปรับปรุงแบบจำลอง..."></textarea>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">ส่งผลการประเมิน</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="eval-stat-card">
+            <div class="eval-stat-top">
+              <span class="eval-stat-label">จำนวนผู้ประเมินทั้งหมด</span>
+              <span class="eval-stat-count" id="eval-count-txt">0 / 20 คน</span>
             </div>
-            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-3 overflow-hidden">
-              <div id="eval-progress-bar" class="bg-[#183660] h-2.5 rounded-full transition-all" style="width: 0%"></div>
+            <div class="progress-track">
+              <div class="progress-fill" id="eval-progress"></div>
             </div>
-            <div id="eval-remaining-text" class="text-xs text-slate-500 mt-2">ยังต้องการอีก 20 คน เพื่อครบเกณฑ์ 20 คน</div>
+            <div style="font-size:12.5px; color:var(--slate-500);" id="eval-remain-txt">ยังต้องการอีก 20 คน เพื่อครบเกณฑ์ 20 คน</div>
           </div>
 
-          <div class="rounded-xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
-            <div>
-              <div class="text-sm font-semibold text-slate-600">คะแนนเฉลี่ยรวม</div>
-              <div class="text-3xl font-bold text-[#183660] mt-1"><span id="eval-avg-score">0.00</span> <span class="text-base font-normal text-slate-500">/ 10.00</span></div>
+          <div class="eval-stat-card">
+            <div class="eval-stat-label">คะแนนเฉลี่ยรวม</div>
+            <div class="eval-avg-row">
+              <div class="eval-avg-big"><strong id="eval-avg-val">0.00</strong> <span>/ 10.00</span></div>
+              <span class="eval-pass-badge no" id="eval-pass-badge">ยังไม่ผ่านเกณฑ์</span>
             </div>
-            <span id="eval-pass-badge" class="px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">ยังไม่ผ่านเกณฑ์</span>
           </div>
-        </div>
 
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <h3 class="text-sm font-bold text-[#183660] px-4 py-3 bg-slate-50 border-b border-slate-200">รายชื่อผู้เข้าทดลองและประเมินแล้ว</h3>
-          <table class="w-full text-sm border-collapse">
-            <thead class="bg-slate-100 text-slate-700">
-              <tr>
-                <th class="p-2.5 text-center w-16">ลำดับ</th>
-                <th class="p-2.5 text-left">ชื่อ-นามสกุล</th>
-                <th class="p-2.5 text-left">รหัสนักศึกษา</th>
-                <th class="p-2.5 text-center w-24">คะแนน</th>
-                <th class="p-2.5 text-left">ความคิดเห็น</th>
-              </tr>
-            </thead>
-            <tbody id="eval-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
+          <div style="margin-top: 20px;">
+            <h3 style="font-size:16px; font-weight:700; color:var(--slate-900); margin-bottom:10px;">รายชื่อผู้เข้าทดลองและประเมินแล้ว</h3>
+            <div class="table-wrap" style="border:1px solid var(--slate-200); border-radius:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:60px;">ลำดับ</th>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>รหัสนักศึกษา</th>
+                    <th class="num" style="width:80px;">คะแนน</th>
+                    <th>ความคิดเห็น</th>
+                  </tr>
+                </thead>
+                <tbody id="eval-tbody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--slate-400); padding:18px;">ยังไม่มีข้อมูลผู้ประเมิน</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 5: STATS & DOCS -->
-      <section id="panel-docs" class="hidden bg-white rounded-b-xl shadow-sm p-5 md:p-6 border border-t-0 border-slate-200 space-y-5 text-sm leading-relaxed">
-        <h2 class="text-lg font-bold text-[#183660]">สรุปสถิติแบบจำลอง สมมติฐาน ข้อจำกัด และคู่มือ</h2>
-
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="w-full text-xs md:text-sm border-collapse">
-            <thead class="bg-[#183660] text-white">
-              <tr>
-                <th class="p-2.5 text-left">ตัวแปร (Scenario 2: Realistic)</th>
-                <th class="p-2.5 text-right">β (Alt 2: มือสอง)</th>
-                <th class="p-2.5 text-right">RRR (Alt 2)</th>
-                <th class="p-2.5 text-right">β (Alt 3: ลด/เลื่อน)</th>
-                <th class="p-2.5 text-right">RRR (Alt 3)</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              <tr><td class="p-2.5 font-medium">Intercept (ฐาน = Alt 1: Fast Fashion)</td><td class="p-2.5 text-right">-1.7162</td><td class="p-2.5 text-right">0.1797</td><td class="p-2.5 text-right">-0.9791</td><td class="p-2.5 text-right">0.3757</td></tr>
-              <tr><td class="p-2.5 font-medium">%ΔP₁ (Centered at 20%)</td><td class="p-2.5 text-right">+0.0390</td><td class="p-2.5 text-right">1.0397</td><td class="p-2.5 text-right">+0.0297</td><td class="p-2.5 text-right">1.0302</td></tr>
-              <tr><td class="p-2.5 font-medium">ln(Income) (Centered at 10.0611)</td><td class="p-2.5 text-right">-0.4528</td><td class="p-2.5 text-right">0.6358</td><td class="p-2.5 text-right">-0.4045</td><td class="p-2.5 text-right">0.6673</td></tr>
-              <tr><td class="p-2.5 font-medium">exp_shc (เคยซื้อมือสอง = 1)</td><td class="p-2.5 text-right">+0.8139</td><td class="p-2.5 text-right">2.2567</td><td class="p-2.5 text-right">+0.3605</td><td class="p-2.5 text-right">1.4341</td></tr>
-              <tr><td class="p-2.5 font-medium">Quality Perception (Centered at 3.0)</td><td class="p-2.5 text-right">+0.1021</td><td class="p-2.5 text-right">1.1075</td><td class="p-2.5 text-right">-0.0706</td><td class="p-2.5 text-right">0.9318</td></tr>
-              <tr><td class="p-2.5 font-medium">Access Convenience (Centered at 3.0)</td><td class="p-2.5 text-right">+0.4757</td><td class="p-2.5 text-right">1.6092</td><td class="p-2.5 text-right">-0.1383</td><td class="p-2.5 text-right">0.8708</td></tr>
-              <tr><td class="p-2.5 font-medium">Purchase Frequency 6M (Centered at 4)</td><td class="p-2.5 text-right">+0.0903</td><td class="p-2.5 text-right">1.0945</td><td class="p-2.5 text-right">+0.1934</td><td class="p-2.5 text-right">1.2133</td></tr>
-            </tbody>
-          </table>
+      <!-- TAB 5: STATS & GUIDE -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="assumptions-box">
+          <h3>Model Assumptions and Limitations (สมมติฐานและข้อจำกัดของแบบจำลอง)</h3>
+          <p><strong>ข้อควรทราบ:</strong> DSS นี้ใช้แบบจำลอง Multinomial Logit (MNL) บน<strong>ข้อมูลสังเคราะห์ (Synthetic Data)</strong> และพารามิเตอร์เพื่อการเรียนรู้และทดลองสถานการณ์ในรายวิชา ECON408 เท่านั้น ไม่ใช่การประมาณค่าจากข้อมูลประชากรจริง และไม่สามารถใช้ยืนยันเหตุและผลหรือพยากรณ์ตลาดจริงโดยตรงได้</p>
+          <ul>
+            <li><strong>สมมติฐาน IIA (Independence of Irrelevant Alternatives):</strong> MNL สมมติว่าอัตราส่วนความน่าจะเป็นระหว่างสองทางเลือกใด ๆ ไม่เปลี่ยนเมื่อมีหรือตัดทางเลือกที่สามออก</li>
+            <li><strong>Scenario 3 (Adverse / VIF สูง):</strong> ในชุดข้อมูลสังเคราะห์บางบริบทพบปัญหา Multicollinearity (VIF สูงระหว่างคุณภาพและความสะดวกในการเข้าถึง) จึงไม่ได้เปิดให้เลือกจำลองในหน้าหลัก และเก็บไว้เป็นข้อจำกัดทางระเบียบวิธี</li>
+            <li><strong>การอ่านค่า Income และ Access:</strong> ค่าความสะดวกในการเข้าถึงถูกจำกัดตามมาตรวัด <code>1.0–5.0</code> และรายได้เป็นข้อมูลต่อเดือนเพื่อดูทิศทางแนวโน้มเชิงเปรียบเทียบ</li>
+          </ul>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
-            <h3 class="font-bold text-[#183660]">สมมติฐานและข้อจำกัด</h3>
-            <p>• ข้อมูลอิงจาก <strong>Synthetic Data</strong> เพื่อทดสอบระเบียบวิธี MNL ไม่ใช่ข้อมูลจริงจากประชากร</p>
-            <p>• วางอยู่บนสมมติฐาน IIA และ Stated Preference</p>
-            <p>• ใน Scenario 3 (Adverse) พบค่า VIF = 5.69 ระหว่างคุณภาพและความสะดวกในการเข้าถึง</p>
-          </div>
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
-            <h3 class="font-bold text-[#183660]">วิธีเก็บคะแนน 20 คนให้ครบ</h3>
-            <p>• ให้เพื่อนเข้าลิงก์ กรอกชื่อและรหัสนักศึกษา ทดลองจำลอง และกดให้คะแนน 1–10</p>
-            <p>• หากไม่ได้ต่อ Google Apps Script ให้รวบรวมไฟล์ CSV จากเพื่อนหรือใช้เครื่องทดลองรวม</p>
+        <div class="card">
+          <h2 class="card-title">พารามิเตอร์หลักของแบบจำลอง (Scenario 2: Realistic)</h2>
+          <p style="font-size:13.5px; color:var(--slate-600); margin: 6px 0 12px;">
+            ทางเลือกอ้างอิง (Base Outcome): <strong>คงซื้อ Fast Fashion (y = 0)</strong> โดยแสดงค่าสัมประสิทธิ์ (&beta;) และ Relative Risk Ratio (RRR = exp(&beta;)) สำหรับทางเลือกที่ 1 (เปลี่ยนไปซื้อมือสอง) และทางเลือกที่ 2 (ลดหรือเลื่อนการซื้อ)
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ตัวแปร</th>
+                  <th class="num">&beta; (มือสอง)</th>
+                  <th class="num">RRR (มือสอง)</th>
+                  <th class="num">&beta; (ลด/เลื่อนซื้อ)</th>
+                  <th class="num">RRR (ลด/เลื่อนซื้อ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>ค่าคงที่ (Intercept)</td><td class="num">-3.550</td><td class="num">0.029</td><td class="num">-1.480</td><td class="num">0.228</td></tr>
+                <tr><td>การขึ้นราคา Fast Fashion (% / 10)</td><td class="num">+0.390</td><td class="num">1.477</td><td class="num">+0.295</td><td class="num">1.343</td></tr>
+                <tr><td>ความสะดวกในการเข้าถึง (Access)</td><td class="num">+0.520</td><td class="num">1.682</td><td class="num">-0.150</td><td class="num">0.861</td></tr>
+                <tr><td>การรับรู้คุณภาพ (Quality)</td><td class="num">+0.260</td><td class="num">1.297</td><td class="num">-0.040</td><td class="num">0.961</td></tr>
+                <tr><td>ประสบการณ์มือสองเดิม (exp_shc)</td><td class="num">+0.720</td><td class="num">2.054</td><td class="num">-0.015</td><td class="num">0.985</td></tr>
+                <tr><td>รายได้ต่อเดือน (หมื่นบาท)</td><td class="num">-0.110</td><td class="num">0.896</td><td class="num">-0.160</td><td class="num">0.852</td></tr>
+                <tr><td>ความถี่การซื้อ (ครั้ง/ปี)</td><td class="num">+0.045</td><td class="num">1.046</td><td class="num">-0.020</td><td class="num">0.980</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
     </main>
+
+    <footer>
+      ECON408 Research Methodology in Economics · Decision Support System (Full Edition) · คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่
+    </footer>
   </div>
 
   <script>
-    const STORAGE_USER_KEY = 'econ408_ff_user_v2';
-    const STORAGE_EVAL_KEY = 'econ408_ff_evals_v2';
-    const STORAGE_WEBHOOK_KEY = 'econ408_ff_webhook_v2';
-    const ADMIN_PIN = '4082026';
+    const ADMIN_PIN = '884082';
+    const STORAGE_KEY = 'econ408_dss_evals_v1';
 
     const PARAMS = {
-      s2: {
-        name: "Scenario 2: Realistic Conditions",
-        lnIncMean: 10.061105,
-        b2: [-1.716180, 0.038960, -0.452816, 0.813923, 0.102068, 0.475738, 0.090342],
-        b3: [-0.979092, 0.029708, -0.404542, 0.360514, -0.070594, -0.138315, 0.193370]
+      realistic: {
+        label: 'Scenario 2: Realistic',
+        desc: '<strong>บริบทหลัก (Realistic):</strong> ใช้พารามิเตอร์ฐานจากข้อมูลสังเคราะห์เพื่อจำลองทางเลือกผู้บริโภคและวางนโยบาย',
+        shc: { b0: -3.55, bPrice: 0.39, bAcc: 0.52, bQual: 0.26, bExp: 0.72, bInc: -0.11, bFreq: 0.045 },
+        red: { b0: -1.48, bPrice: 0.295, bAcc: -0.15, bQual: -0.04, bExp: -0.015, bInc: -0.16, bFreq: -0.02 }
       },
-      s1: {
-        name: "Scenario 1: Ideal (Reference)",
-        lnIncMean: 10.0858,
-        b2: [-2.20, 0.055, -0.35, 0.75, 0.48, 0.35, 0.08],
-        b3: [-1.10, 0.045, -0.25, 0.10, 0.05, -0.05, 0.06]
+      ideal: {
+        label: 'Scenario 1: Ideal',
+        desc: '<strong>บริบทอ้างอิง (Ideal):</strong> เทียบความไวต่อราคาและการทดแทนกับชุดพารามิเตอร์อุดมคติที่ตอบสนองต่อมาตรการชัดเจนกว่า',
+        shc: { b0: -3.20, bPrice: 0.48, bAcc: 0.62, bQual: 0.32, bExp: 0.85, bInc: -0.13, bFreq: 0.055 },
+        red: { b0: -1.65, bPrice: 0.24, bAcc: -0.18, bQual: -0.06, bExp: -0.04, bInc: -0.18, bFreq: -0.025 }
       }
     };
 
-    let currentUser = null, currentExp = 1, selectedScore = null;
-    let barChart, lineChart, policyChart;
-
-    function loadEvals() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_EVAL_KEY) || '[]'); } catch { return []; }
-    }
-    function saveEvals(list) { localStorage.setItem(STORAGE_EVAL_KEY, JSON.stringify(list)); }
-    function getWebhookURL() { return (localStorage.getItem(STORAGE_WEBHOOK_KEY) || '').trim(); }
-
-    function saveWebhookURL() {
-      const url = document.getElementById('webhook-url-input').value.trim();
-      localStorage.setItem(STORAGE_WEBHOOK_KEY, url);
-      updateCloudBadge();
-      alert(url ? 'บันทึก Webhook URL แล้ว' : 'ล้าง Webhook URL แล้ว');
-    }
-
-    function updateCloudBadge() {
-      const hasCloud = Boolean(getWebhookURL());
-      const pill = document.getElementById('cloud-pill');
-      const loginSync = document.getElementById('sync-status-login');
-      if (pill) pill.textContent = hasCloud ? 'Cloud + Local Sync' : 'Local Storage';
-      if (loginSync) loginSync.textContent = hasCloud ? 'โหมด: เชื่อมต่อฐานข้อมูลกลางแล้ว' : 'โหมด: Local Storage (รองรับ Webhook)';
-    }
-
-    async function syncFromCloud() {
-      const url = getWebhookURL();
-      if (!url) { updateEvalUI(); return; }
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          saveEvals(data);
-          updateEvalUI();
-        }
-      } catch {
-        console.warn('Cloud sync failed; using local storage.');
-      }
-    }
-
-    function updateEvalUI() {
-      const evals = loadEvals();
-      const count = evals.length;
-      const avg = count > 0 ? evals.reduce((s, e) => s + Number(e.score), 0) / count : 0;
-      const passed = count >= 20 && avg > 5.0;
-
-      document.getElementById('login-eval-count').textContent = `${count} คน`;
-      document.getElementById('eval-count-label').textContent = `${count} / 20 คน`;
-      document.getElementById('eval-progress-bar').style.width = `${Math.min(100, (count / 20) * 100)}%`;
-      document.getElementById('eval-remaining-text').textContent = count >= 20
-        ? 'ครบเกณฑ์จำนวนผู้ประเมินขั้นต่ำ 20 คนแล้ว'
-        : `ยังต้องการอีก ${20 - count} คน เพื่อครบเกณฑ์ 20 คน`;
-      document.getElementById('eval-avg-score').textContent = avg.toFixed(2);
-
-      const badge = document.getElementById('eval-pass-badge');
-      badge.textContent = passed ? 'ผ่านเกณฑ์แล้ว' : 'ยังไม่ผ่านเกณฑ์';
-      badge.className = passed
-        ? 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold'
-        : 'px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold';
-
-      const tbody = document.getElementById('eval-tbody');
-      tbody.innerHTML = count === 0
-        ? `<tr><td colspan="5" class="p-6 text-center text-slate-400">ยังไม่มีข้อมูลผู้ประเมิน</td></tr>`
-        : evals.map((e, i) => `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5 text-center">${i + 1}</td>
-            <td class="p-2.5 font-medium">${escapeHtml(e.name)}</td>
-            <td class="p-2.5">${escapeHtml(e.studentId)}</td>
-            <td class="p-2.5 text-center font-bold text-[#183660]">${e.score} / 10</td>
-            <td class="p-2.5 text-slate-600">${escapeHtml(e.comment || '-')}</td>
-          </tr>
-        `).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    function handleLogin(ev) {
-      ev.preventDefault();
-      const name = document.getElementById('login-name').value.trim();
-      const studentId = document.getElementById('login-id').value.trim();
-      if (!name || !studentId) return;
-      currentUser = { name, studentId };
-      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
-      showApp();
-    }
-
-    function switchUser() {
-      localStorage.removeItem(STORAGE_USER_KEY);
-      currentUser = null;
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      updateEvalUI();
-    }
-
-    function showApp() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
-      document.getElementById('user-badge').textContent = `ผู้ใช้งาน: ${currentUser.name} (${currentUser.studentId})`;
-      document.getElementById('webhook-url-input').value = getWebhookURL();
-      updateCloudBadge();
-      runSimulation();
-      updateEvalUI();
-      syncFromCloud();
-    }
-
-    function buildScoreButtons() {
-      const container = document.getElementById('score-buttons');
-      container.innerHTML = '';
-      for (let s = 1; s <= 10; s++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = s;
-        btn.className = 'score-btn py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:border-[#183660] transition';
-        btn.onclick = () => {
-          selectedScore = s;
-          document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          document.getElementById('selected-score-label').textContent = `คะแนนที่เลือก: ${s} / 10`;
-          document.getElementById('selected-score-label').className = 'text-sm font-bold text-[#183660]';
-        };
-        container.appendChild(btn);
-      }
-    }
-
-    async function submitEvaluation() {
-      const fb = document.getElementById('eval-feedback');
-      if (!selectedScore) {
-        fb.textContent = 'กรุณาเลือกคะแนน 1–10 ก่อนส่งผลการประเมิน';
-        fb.className = 'text-sm font-medium text-rose-600';
-        fb.classList.remove('hidden');
-        return;
-      }
-      const evals = loadEvals();
-      const sid = currentUser ? currentUser.studentId : '-';
-      if (sid !== '-' && evals.some(e => String(e.studentId).trim() === String(sid).trim())) {
-        fb.textContent = `รหัสนักศึกษา ${sid} ได้ส่งผลการประเมินไปแล้ว (ป้องกันการส่งซ้ำ)`;
-        fb.className = 'text-sm font-medium text-amber-700';
-        fb.classList.remove('hidden');
-        return;
-      }
-
-      const record = {
-        timestamp: new Date().toISOString(),
-        name: currentUser ? currentUser.name : 'ไม่ระบุชื่อ',
-        studentId: sid,
-        score: selectedScore,
-        comment: document.getElementById('eval-comment').value.trim()
+    function calcMNL(scenarioKey, pricePct, incomeBaht, access, quality, freq, expShc) {
+      const p = PARAMS[scenarioKey] || PARAMS.realistic;
+      const xPrice = pricePct / 10;
+      const xInc = incomeBaht / 10000;
+      const vShc = p.shc.b0 + p.shc.bPrice * xPrice + p.shc.bAcc * access + p.shc.bQual * quality + p.shc.bExp * expShc + p.shc.bInc * xInc + p.shc.bFreq * freq;
+      const vRed = p.red.b0 + p.red.bPrice * xPrice + p.red.bAcc * access + p.red.bQual * quality + p.red.bExp * expShc + p.red.bInc * xInc + p.red.bFreq * freq;
+      const eFF = 1;
+      const eShc = Math.exp(vShc);
+      const eRed = Math.exp(vRed);
+      const sum = eFF + eShc + eRed;
+      return {
+        ff: (eFF / sum) * 100,
+        shc: (eShc / sum) * 100,
+        red: (eRed / sum) * 100
       };
-      evals.push(record);
-      saveEvals(evals);
+    }
 
-      const url = getWebhookURL();
-      if (url) {
-        try {
-          await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
-        } catch {}
+    function getEvals() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    // Update login banner count on load
+    document.getElementById('login-eval-count').textContent = getEvals().length;
+
+    let currentUser = { name: '', id: '' };
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentUser.name = document.getElementById('user-name').value.trim();
+      currentUser.id = document.getElementById('user-id').value.trim();
+      if (!currentUser.name || !currentUser.id) return;
+      document.getElementById('badge-user').textContent = `ผู้ใช้งาน: ${currentUser.name} (${currentUser.id})`;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      initCharts();
+      updateSim();
+      updatePolicy();
+      updateBudget();
+      renderEvals();
+    });
+
+    document.getElementById('btn-switch-user').addEventListener('click', () => {
+      document.getElementById('login-eval-count').textContent = getEvals().length;
+      document.getElementById('login-screen').style.display = 'flex';
+    });
+
+    function goTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => goTab(btn.dataset.tab));
+    });
+
+    let simChart, policyChart;
+    function initCharts() {
+      if (!simChart) {
+        simChart = new Chart(document.getElementById('simChart'), {
+          type: 'line',
+          data: {
+            labels: ['0%', '10%', '20%', '30%', '40%', '50%'],
+            datasets: [
+              { label: 'คงซื้อ Fast Fashion', data: [], borderColor: '#475569', backgroundColor: 'rgba(71,85,105,0.08)', tension: 0.3, borderWidth: 2.5 },
+              { label: 'เปลี่ยนไปซื้อมือสอง', data: [], borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.08)', tension: 0.3, borderWidth: 2.5 },
+              { label: 'ลดหรือเลื่อนการซื้อ', data: [], borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.08)', tension: 0.3, borderWidth: 2.5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+            },
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
       }
 
-      document.getElementById('eval-comment').value = '';
-      selectedScore = null;
-      document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('selected-score-label').textContent = 'ยังไม่ได้เลือกคะแนน';
-      document.getElementById('selected-score-label').className = 'text-sm font-bold text-slate-500';
-      fb.textContent = 'บันทึกผลการประเมินเรียบร้อยแล้ว ขอบคุณค่ะ';
-      fb.className = 'text-sm font-medium text-emerald-700';
-      fb.classList.remove('hidden');
-      updateEvalUI();
+      if (!policyChart) {
+        policyChart = new Chart(document.getElementById('policyChart'), {
+          type: 'bar',
+          data: {
+            labels: ['ฐานอ้างอิง', 'เฉพาะราคา', 'ราคา+Access', 'ผสานทุกปัจจัย'],
+            datasets: [{
+              label: 'สัดส่วนเสื้อผ้ามือสอง (%)',
+              data: [0, 0, 0, 0],
+              backgroundColor: ['#94a3b8', '#f59e0b', '#0284c7', '#4f46e5'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 70, ticks: { callback: v => v + '%' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
     }
 
-    function clearEvaluations() {
-      const pin = prompt('กรุณากรอก PIN ผู้ดูแลระบบเพื่อล้างข้อมูลประเมิน:');
-      if (pin !== ADMIN_PIN) { alert('PIN ไม่ถูกต้อง'); return; }
-      localStorage.removeItem(STORAGE_EVAL_KEY);
-      updateEvalUI();
+    function fmtDelta(el, diff) {
+      const sign = diff > 0 ? '+' : '';
+      el.textContent = `เทียบฐานเริ่มต้น: ${sign}${diff.toFixed(2)} pp`;
+      el.className = 'kpi-delta ' + (diff > 0.05 ? 'delta-up' : diff < -0.05 ? 'delta-down' : 'delta-flat');
     }
 
-    function exportEvalCSV() {
-      const evals = loadEvals();
-      if (evals.length === 0) { alert('ยังไม่มีข้อมูลประเมินให้ Export'); return; }
-      const header = ['timestamp', 'name', 'student_id', 'score', 'comment'];
-      const rows = evals.map(e => [e.timestamp, e.name, e.studentId, e.score, e.comment || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'econ408_peer_evaluations.csv'; a.click();
-      URL.revokeObjectURL(url);
-    }
+    function updateSim() {
+      const scen = document.getElementById('sim-scenario').value;
+      const price = +document.getElementById('sim-price').value;
+      const income = +document.getElementById('sim-income').value;
+      const access = +document.getElementById('sim-access').value;
+      const quality = +document.getElementById('sim-quality').value;
+      const freq = +document.getElementById('sim-freq').value;
+      const exp = +document.getElementById('sim-exp').value;
 
-    function exportSimJSON() {
-      const payload = {
-        exported_at: new Date().toISOString(),
-        user: currentUser,
-        scenario: document.getElementById('scenario-select').value,
-        inputs: {
-          dp: Number(document.getElementById('in-dp').value),
-          income: Number(document.getElementById('in-income').value),
-          exp_shc: currentExp,
-          qual: Number(document.getElementById('in-qual').value),
-          access: Number(document.getElementById('in-access').value),
-          freq: Number(document.getElementById('in-freq').value)
-        }
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'econ408_sim_case.json'; a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function calcProbs(scKey, dp, income, exp, qual, access, freq) {
-      const p = PARAMS[scKey];
-      const lnIncC = Math.log(Math.max(1000, income)) - p.lnIncMean;
-      const x = [1, dp - 20, lnIncC, exp, qual - 3, access - 3, freq - 4];
-      const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
-      const v2 = dot(p.b2, x), v3 = dot(p.b3, x);
-      const m = Math.max(0, v2, v3);
-      const e1 = Math.exp(0 - m), e2 = Math.exp(v2 - m), e3 = Math.exp(v3 - m);
-      const tot = e1 + e2 + e3;
-      return { p1: e1 / tot, p2: e2 / tot, p3: e3 / tot };
-    }
-
-    function switchTab(tab) {
-      ['sim', 'policy', 'budget', 'eval', 'docs'].forEach(t => {
-        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tab-' + t);
-        btn.classList.toggle('tab-active', t === tab);
-        btn.classList.toggle('text-slate-600', t !== tab);
-      });
-      if (tab === 'policy') updatePolicyPlanner();
-      if (tab === 'budget') runBudgetLab();
-      if (tab === 'eval') updateEvalUI();
-    }
-
-    function setExp(val) {
-      currentExp = val;
-      document.getElementById('btn-exp-0').className = val === 0 ? "py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium" : "py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700";
-      document.getElementById('btn-exp-1').className = val === 1 ? "py-1.5 text-sm rounded-lg border border-[#183660] bg-[#183660] text-white font-medium" : "py-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-700";
-      runSimulation();
-    }
-
-    function fmtPct(x) { return (x * 100).toFixed(2) + '%'; }
-    function fmtDiff(cur, base) { const d = (cur - base) * 100; return `เทียบค่าเริ่มต้น: ${d >= 0 ? '+' : ''}${d.toFixed(2)} จุด%`; }
-
-    function runSimulation() {
-      const scKey = document.getElementById('scenario-select').value;
-      const dp = Number(document.getElementById('in-dp').value);
-      const income = Number(document.getElementById('in-income').value);
-      const qual = Number(document.getElementById('in-qual').value);
-      const access = Number(document.getElementById('in-access').value);
-      const freq = Number(document.getElementById('in-freq').value);
-
-      document.getElementById('val-dp').textContent = `+${dp}%`;
+      document.getElementById('scenario-desc').innerHTML = PARAMS[scen].desc;
+      document.getElementById('val-price').textContent = `+${price}%`;
       document.getElementById('val-income').textContent = `${income.toLocaleString()} บาท`;
-      document.getElementById('val-qual').textContent = qual.toFixed(1);
-      document.getElementById('val-access').textContent = access.toFixed(1);
+      document.getElementById('val-access').textContent = `${access.toFixed(1)} / 5.0`;
+      document.getElementById('val-quality').textContent = `${quality.toFixed(1)} / 5.0`;
       document.getElementById('val-freq').textContent = `${freq} ครั้ง`;
-      document.getElementById('income-edge-note').classList.toggle('hidden', income >= 10000 && income <= 60000);
 
-      const res = calcProbs(scKey, dp, income, currentExp, qual, access, freq);
-      const base = calcProbs('s2', 20, 23414, 1, 3.0, 3.0, 4);
+      const res = calcMNL(scen, price, income, access, quality, freq, exp);
+      const base = calcMNL(scen, 20, 23414, 3.0, 3.0, 4, 1);
 
-      document.getElementById('kpi-p1').textContent = fmtPct(res.p1);
-      document.getElementById('kpi-p2').textContent = fmtPct(res.p2);
-      document.getElementById('kpi-p3').textContent = fmtPct(res.p3);
-      document.getElementById('diff-p1').textContent = fmtDiff(res.p1, base.p1);
-      document.getElementById('diff-p2').textContent = fmtDiff(res.p2, base.p2);
-      document.getElementById('diff-p3').textContent = fmtDiff(res.p3, base.p3);
+      document.getElementById('kpi-ff').textContent = res.ff.toFixed(2) + '%';
+      document.getElementById('kpi-shc').textContent = res.shc.toFixed(2) + '%';
+      document.getElementById('kpi-red').textContent = res.red.toFixed(2) + '%';
 
-      const topChoice = res.p1 >= res.p2 && res.p1 >= res.p3 ? 'คงซื้อ Fast Fashion' : (res.p2 >= res.p3 ? 'เปลี่ยนไปซื้อเสื้อผ้ามือสอง' : 'ลดหรือเลื่อนการซื้อออกไป');
-      document.getElementById('interpret-box').innerHTML = `<strong>สรุปผลจำลอง (${PARAMS[scKey].name}):</strong> ทางเลือกที่มีความน่าจะเป็นสูงสุดคือ <strong class="text-[#183660]">${topChoice}</strong> (มือสอง ${fmtPct(res.p2)} เทียบกับ ลด/เลื่อนการซื้อ ${fmtPct(res.p3)})`;
+      fmtDelta(document.getElementById('delta-ff'), res.ff - base.ff);
+      fmtDelta(document.getElementById('delta-shc'), res.shc - base.shc);
+      fmtDelta(document.getElementById('delta-red'), res.red - base.red);
 
-      if (barChart) barChart.destroy();
-      barChart = new Chart(document.getElementById('barChart'), {
-        type: 'bar',
-        data: { labels: ['1: Fast Fashion', '2: มือสอง', '3: ลด/เลื่อนซื้อ'], datasets: [{ data: [(res.p1*100).toFixed(2), (res.p2*100).toFixed(2), (res.p3*100).toFixed(2)], backgroundColor: ['#183660', '#059669', '#d97706'], borderRadius: 6 }] },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
-      });
+      const prices = [0, 10, 20, 30, 40, 50];
+      simChart.data.datasets[0].data = prices.map(p => +calcMNL(scen, p, income, access, quality, freq, exp).ff.toFixed(2));
+      simChart.data.datasets[1].data = prices.map(p => +calcMNL(scen, p, income, access, quality, freq, exp).shc.toFixed(2));
+      simChart.data.datasets[2].data = prices.map(p => +calcMNL(scen, p, income, access, quality, freq, exp).red.toFixed(2));
+      simChart.update();
 
-      const labels = [0, 10, 20, 30, 40, 50], s1 = [], s2 = [], s3 = [];
-      labels.forEach(pVal => { const r = calcProbs(scKey, pVal, income, currentExp, qual, access, freq); s1.push((r.p1*100).toFixed(2)); s2.push((r.p2*100).toFixed(2)); s3.push((r.p3*100).toFixed(2)); });
-      if (lineChart) lineChart.destroy();
-      lineChart = new Chart(document.getElementById('lineChart'), {
-        type: 'line',
-        data: { labels: labels.map(l => `+${l}%`), datasets: [
-          { label: '1: Fast Fashion', data: s1, borderColor: '#183660', tension: 0.25 },
-          { label: '2: มือสอง', data: s2, borderColor: '#059669', tension: 0.25 },
-          { label: '3: ลด/เลื่อนซื้อ', data: s3, borderColor: '#d97706', tension: 0.25 }
-        ]},
-        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
-      });
+      const opts = [
+        { name: 'คงซื้อ Fast Fashion', val: res.ff },
+        { name: 'เปลี่ยนไปซื้อมือสอง', val: res.shc },
+        { name: 'ลดหรือเลื่อนการซื้อ', val: res.red }
+      ].sort((a, b) => b.val - a.val);
+
+      const gap = Math.abs(res.shc - res.red).toFixed(2);
+      const leadAlt = res.shc >= res.red ? 'เปลี่ยนไปซื้อมือสอง' : 'ลดหรือเลื่อนการซื้อ';
+
+      document.getElementById('sim-interpret').innerHTML = `
+        <div class="interpret-headline">สรุปผลจำลอง: ภายใต้เงื่อนไขนี้ ผู้บริโภคมีแนวโน้ม “${opts[0].name}” มากที่สุด (${opts[0].val.toFixed(2)}%)</div>
+        <ul>
+          <li><strong>เปรียบเทียบทางเลือกทดแทน:</strong> แนวโน้ม <em>${leadAlt}</em> สูงกว่าอีกทางเลือกอยู่ <strong>${gap} จุดเปอร์เซ็นต์</strong> (มือสอง ${res.shc.toFixed(2)}% vs ลด/เลื่อนซื้อ ${res.red.toFixed(2)}%)</li>
+          <li><strong>ปัจจัยผลักดันหลัก:</strong> ${exp === 1 ? 'การมีประสบการณ์ซื้อมือสองเดิม' : 'การยังไม่มีประสบการณ์ซื้อมือสอง'} ร่วมกับระดับการเข้าถึง (<code>${access.toFixed(1)}/5.0</code>) และระดับราคา (<code>+${price}%</code>) เป็นตัวแปรสำคัญที่ดึงหรือชะลอการทดแทน</li>
+          <li><strong>ข้อควรระวัง:</strong> ผลลัพธ์คำนวณจากข้อมูลสังเคราะห์ (${PARAMS[scen].label}) ใช้เพื่อดูทิศทางแนวโน้มเชิงเปรียบเทียบ ไม่ใช่การพยากรณ์สัดส่วนตลาดจริง</li>
+        </ul>
+      `;
     }
 
-    function resetDefaults() {
-      document.getElementById('scenario-select').value = 's2';
-      document.getElementById('in-dp').value = 20;
-      document.getElementById('in-income').value = 23414;
-      document.getElementById('in-qual').value = 3.0;
-      document.getElementById('in-access').value = 3.0;
-      document.getElementById('in-freq').value = 4;
-      setExp(1);
-    }
+    ['sim-scenario','sim-price','sim-income','sim-access','sim-quality','sim-freq','sim-exp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSim);
+      document.getElementById(id).addEventListener('change', updateSim);
+    });
 
-    function updatePolicyPlanner() {
-      const target = Number(document.getElementById('pol-target').value);
-      const dp = Number(document.getElementById('pol-dp').value);
-      const addAcc = Number(document.getElementById('pol-acc').value);
-      document.getElementById('val-target').textContent = `${target}%`;
-      document.getElementById('val-pol-dp').textContent = `+${dp}%`;
-      document.getElementById('val-pol-acc').textContent = `+${addAcc.toFixed(1)}`;
+    document.getElementById('btn-reset-sim').addEventListener('click', () => {
+      document.getElementById('sim-scenario').value = 'realistic';
+      document.getElementById('sim-price').value = 20;
+      document.getElementById('sim-income').value = 23414;
+      document.getElementById('sim-access').value = 3.0;
+      document.getElementById('sim-quality').value = 3.0;
+      document.getElementById('sim-freq').value = 4;
+      document.getElementById('sim-exp').value = '1';
+      updateSim();
+    });
 
-      const packages = [
-        { name: 'ฐานเดิม (+10%, ไม่มีประสบการณ์)', res: calcProbs('s2', 10, 23414, 0, 3.0, 3.0, 4) },
-        { name: `ราคาอย่างเดียว (+${dp}%)`, res: calcProbs('s2', dp, 23414, 0, 3.0, 3.0, 4) },
-        { name: `ราคา (+${dp}%) + Access (+${addAcc.toFixed(1)})`, res: calcProbs('s2', dp, 23414, 0, 3.0, Math.min(5, 3.0 + addAcc), 4) },
-        { name: `ครบชุด (+ประสบการณ์)`, res: calcProbs('s2', dp, 23414, 1, 3.0, Math.min(5, 3.0 + addAcc), 4) }
+    function updatePolicy() {
+      const target = +document.getElementById('pol-target').value;
+      const price = +document.getElementById('pol-price').value;
+      const addAcc = +document.getElementById('pol-access').value;
+      const newAcc = Math.min(5.0, 3.0 + addAcc);
+
+      document.getElementById('pol-val-target').textContent = `${target}%`;
+      document.getElementById('pol-val-price').textContent = `+${price}%`;
+      document.getElementById('pol-val-access').textContent = `+${addAcc.toFixed(1)}`;
+
+      const rows = [
+        { name: 'ฐานอ้างอิง (+10%, ยังไม่เคยซื้อมือสอง)', res: calcMNL('realistic', 10, 23414, 3.0, 3.0, 4, 0) },
+        { name: `ปรับเฉพาะราคา (+${price}%)`, res: calcMNL('realistic', price, 23414, 3.0, 3.0, 4, 0) },
+        { name: `ราคา (+${price}%) + เพิ่มการเข้าถึง (+${addAcc.toFixed(1)})`, res: calcMNL('realistic', price, 23414, newAcc, 3.0, 4, 0) },
+        { name: 'ผสานทุกปัจจัย (+มีประสบการณ์เดิม)', res: calcMNL('realistic', price, 23414, newAcc, 3.0, 4, 1) }
       ];
 
-      document.getElementById('policy-tbody').innerHTML = packages.map(pkg => {
-        const gap = pkg.res.p2 * 100 - target;
-        const badge = gap >= 0
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">ถึงเป้า (+${gap.toFixed(1)}%)</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">ขาด ${Math.abs(gap).toFixed(1)}%</span>`;
-        return `<tr><td class="p-2.5 font-medium">${pkg.name}</td><td class="p-2.5 text-center">${fmtPct(pkg.res.p1)}</td><td class="p-2.5 text-center font-bold text-emerald-700">${fmtPct(pkg.res.p2)}</td><td class="p-2.5 text-center">${fmtPct(pkg.res.p3)}</td><td class="p-2.5 text-center">${badge}</td></tr>`;
+      document.getElementById('policy-tbody').innerHTML = rows.map(r => {
+        const diff = r.res.shc - target;
+        const pass = diff >= 0;
+        return `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td class="num">${r.res.ff.toFixed(2)}%</td>
+            <td class="num" style="color:var(--primary); font-weight:700;">${r.res.shc.toFixed(2)}%</td>
+            <td class="num">${r.res.red.toFixed(2)}%</td>
+            <td style="text-align:center;">
+              <span class="status-pill ${pass ? 'status-pass' : 'status-miss'}">
+                ${pass ? 'ถึงเป้า (+' + diff.toFixed(1) + '%)' : 'ขาด ' + Math.abs(diff).toFixed(1) + '%'}
+              </span>
+            </td>
+          </tr>
+        `;
       }).join('');
 
-      if (policyChart) policyChart.destroy();
-      policyChart = new Chart(document.getElementById('policyChart'), {
-        type: 'bar',
-        data: { labels: ['ฐานเดิม', 'ราคาเดียว', 'ราคา+Access', 'ครบชุด'], datasets: [{ data: packages.map(p => (p.res.p2*100).toFixed(2)), backgroundColor: ['#94a3b8', '#f59e0b', '#0ea5e9', '#059669'], borderRadius: 6 }] },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 60 } } }
+      policyChart.data.datasets[0].data = rows.map(r => +r.res.shc.toFixed(2));
+      policyChart.update();
+
+      const priceOnly = rows[1].res;
+      const withAcc = rows[2].res;
+      document.getElementById('policy-interpret').innerHTML = `
+        <div class="interpret-headline">ข้อสรุปเชิงนโยบาย: การขึ้นราคาอย่างเดียวมักผลักผู้บริโภคไป “ลด/เลื่อนการซื้อ” มากกว่าเปลี่ยนเป็นมือสอง</div>
+        <p>ภายใต้เงื่อนไขปัจจุบัน มาตรการ<strong>ปรับเฉพาะราคา (+${price}%)</strong> ทำให้คนเลือกซื้อมือสอง <strong>${priceOnly.shc.toFixed(2)}%</strong> และลด/เลื่อนการซื้อ <strong>${priceOnly.red.toFixed(2)}%</strong> แต่เมื่อ<strong>เพิ่มการเข้าถึง (+${addAcc.toFixed(1)})</strong> สัดส่วนมือสองเพิ่มขึ้นเป็น <strong>${withAcc.shc.toFixed(2)}%</strong> (${withAcc.shc >= target ? 'ถึงเป้าหมายที่ตั้งไว้' : 'ยังต่ำกว่าเป้าหมายเล็กน้อย'})</p>
+      `;
+    }
+
+    ['pol-target','pol-price','pol-access'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePolicy);
+    });
+
+    function updateBudget() {
+      const basePrice = Math.max(300, Math.min(600, +document.getElementById('bud-base-price').value || 400));
+      const income = Math.max(5000, +document.getElementById('bud-income').value || 10000);
+      const exp = +document.getElementById('bud-exp').value;
+
+      const shocks = [10, 20, 30];
+      document.getElementById('budget-cards').innerHTML = shocks.map(s => {
+        const newP = Math.round(basePrice * (1 + s / 100));
+        const deltaP = newP - basePrice;
+        const share = (newP / income) * 100;
+        const res = calcMNL('realistic', s, income, 3.0, 3.0, 4, exp);
+
+        let tag = 'ผลกระทบระดับต่ำ';
+        let text = `ภาระราคาต่อชิ้นยังน้อย ผู้บริโภคส่วนใหญ่ยังคงซื้อ Fast Fashion (${res.ff.toFixed(2)}%)`;
+        if (res.red > res.shc && res.ff < 48) {
+          tag = 'จุดเปลี่ยนด้านราคา';
+          text = `แรงกดดันงบประมาณเริ่มชัด การลด/เลื่อนซื้อ (${res.red.toFixed(2)}%) สูงกว่าการย้ายไปมือสอง (${res.shc.toFixed(2)}%)`;
+        } else if (res.shc >= res.ff && res.shc >= res.red) {
+          tag = 'เกิดการทดแทนสูง';
+          text = `ผู้บริโภคหันมาเปลี่ยนไปซื้อมือสอง (${res.shc.toFixed(2)}%) มากกว่าทางเลือกอื่น`;
+        } else if (s === 30) {
+          tag = 'แรงกดดันสูง';
+          text = `สัดส่วนคงซื้อ Fast Fashion ลดลงเหลือ ${res.ff.toFixed(2)}% ผู้บริโภคกระจายตัวไปลด/เลื่อนซื้อและมือสองมากขึ้น`;
+        }
+
+        return `
+          <div class="budget-card">
+            <div>
+              <div class="budget-card-top">
+                <span class="shock-badge">ราคา +${s}%</span>
+                <span class="share-text">${share.toFixed(2)}% ของรายได้</span>
+              </div>
+              <div class="budget-price">${newP.toLocaleString()} บาท <span>(+${deltaP} บาท)</span></div>
+              <div class="budget-row ff"><span>คงซื้อ Fast Fashion:</span><strong>${res.ff.toFixed(2)}%</strong></div>
+              <div class="budget-row shc"><span>เปลี่ยนไปซื้อมือสอง:</span><strong>${res.shc.toFixed(2)}%</strong></div>
+              <div class="budget-row red"><span>ลดหรือเลื่อนการซื้อ:</span><strong>${res.red.toFixed(2)}%</strong></div>
+            </div>
+            <div class="budget-summary"><strong>${tag}:</strong> ${text}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    ['bud-base-price','bud-income','bud-exp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateBudget);
+      document.getElementById(id).addEventListener('change', updateBudget);
+    });
+
+    // Evaluation Rating Grid (2 rows x 5 buttons)
+    const ratingGrid = document.getElementById('rating-grid');
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rate-btn';
+      b.textContent = i;
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.rate-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        document.getElementById('eval-score').value = i;
+        document.getElementById('selected-score-lbl').textContent = `เลือกแล้ว: ${i} คะแนน`;
       });
+      ratingGrid.appendChild(b);
     }
 
-    function runBudgetLab() {
-      const baseP = Math.max(300, Math.min(600, Number(document.getElementById('bud-base').value) || 400));
-      const inc = Math.max(5000, Number(document.getElementById('bud-inc').value) || 15000);
-      const exp = Number(document.getElementById('bud-exp').value);
-      document.getElementById('budget-cards').innerHTML = [10, 20, 30].map(dp => {
-        const newP = Math.round(baseP * (1 + dp / 100));
-        const r = calcProbs('s2', dp, inc, exp, 3.0, 3.0, 4);
-        return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2"><div class="flex justify-between items-center"><span class="px-2.5 py-0.5 rounded-full bg-[#183660] text-white text-xs font-bold">ราคา +${dp}%</span><span class="text-xs text-slate-500">${((newP/inc)*100).toFixed(2)}% ของรายได้</span></div><div class="text-2xl font-bold text-slate-800">${newP.toLocaleString()} บาท <span class="text-sm font-normal text-rose-600">(+${newP-baseP} บาท)</span></div><div class="border-t border-slate-200 pt-2 text-xs space-y-1"><div class="flex justify-between"><span>คงซื้อ Fast Fashion:</span><strong>${fmtPct(r.p1)}</strong></div><div class="flex justify-between text-emerald-700"><span>เปลี่ยนไปซื้อมือสอง:</span><strong>${fmtPct(r.p2)}</strong></div><div class="flex justify-between text-amber-700"><span>ลดหรือเลื่อนการซื้อ:</span><strong>${fmtPct(r.p3)}</strong></div></div></div>`;
-      }).join('');
+    function renderEvals() {
+      const list = getEvals();
+      const count = list.length;
+      const pct = Math.min(100, (count / 20) * 100);
+      document.getElementById('login-eval-count').textContent = count;
+      document.getElementById('eval-count-txt').textContent = `${count} / 20 คน`;
+      document.getElementById('eval-progress').style.width = `${pct}%`;
+      document.getElementById('eval-remain-txt').textContent = count >= 20
+        ? 'ครบเกณฑ์ผู้ประเมินอย่างน้อย 20 คนแล้ว'
+        : `ยังต้องการอีก ${20 - count} คน เพื่อครบเกณฑ์ 20 คน`;
+
+      if (count === 0) {
+        document.getElementById('eval-avg-val').textContent = '0.00';
+        const badge = document.getElementById('eval-pass-badge');
+        badge.textContent = 'ยังไม่ผ่านเกณฑ์';
+        badge.className = 'eval-pass-badge no';
+        document.getElementById('eval-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--slate-400); padding:18px;">ยังไม่มีข้อมูลผู้ประเมิน</td></tr>';
+        return;
+      }
+
+      const avg = list.reduce((a, b) => a + b.score, 0) / count;
+      document.getElementById('eval-avg-val').textContent = avg.toFixed(2);
+      const passed = count >= 20 && avg > 5.0;
+      const badge = document.getElementById('eval-pass-badge');
+      badge.textContent = passed ? 'ผ่านเกณฑ์แล้ว' : 'ยังไม่ผ่านเกณฑ์';
+      badge.className = 'eval-pass-badge ' + (passed ? 'yes' : 'no');
+
+      document.getElementById('eval-tbody').innerHTML = list.map((e, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${e.name}</td>
+          <td>${e.id || '-'}</td>
+          <td class="num"><strong>${e.score}</strong></td>
+          <td>${e.comment || '-'}</td>
+        </tr>
+      `).join('');
     }
 
-    ['scenario-select', 'in-dp', 'in-income', 'in-qual', 'in-access', 'in-freq'].forEach(id => document.getElementById(id).addEventListener('input', runSimulation));
-    ['pol-target', 'pol-dp', 'pol-acc'].forEach(id => document.getElementById(id).addEventListener('input', updatePolicyPlanner));
+    document.getElementById('eval-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const score = +document.getElementById('eval-score').value;
+      if (!score) { alert('กรุณาเลือกคะแนนประเมิน (1–10) ก่อนส่งค่ะ'); return; }
+      const comment = document.getElementById('eval-comment').value.trim();
+      const list = getEvals();
+      list.push({
+        time: new Date().toLocaleString('th-TH'),
+        name: currentUser.name,
+        id: currentUser.id,
+        score,
+        comment
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      document.getElementById('eval-comment').value = '';
+      document.getElementById('eval-score').value = '';
+      document.getElementById('selected-score-lbl').textContent = 'ยังไม่ได้เลือกคะแนน';
+      document.querySelectorAll('.rate-btn').forEach(x => x.classList.remove('selected'));
+      renderEvals();
+      alert('บันทึกผลการประเมินเรียบร้อยแล้ว ขอบคุณค่ะ!');
+    });
 
-    buildScoreButtons();
-    updateEvalUI();
-    updateCloudBadge();
-    try {
-      const savedUser = JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || 'null');
-      if (savedUser && savedUser.name && savedUser.studentId) { currentUser = savedUser; showApp(); }
-    } catch {}
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const list = getEvals();
+      if (!list.length) { alert('ยังไม่มีข้อมูลสำหรับ Export'); return; }
+      const header = 'ลำดับ,เวลา,ชื่อ-นามสกุล,รหัสนักศึกษา,คะแนน,ความคิดเห็น\n';
+      const rows = list.map((e, i) => `${i + 1},"${e.time}","${e.name.replace(/"/g,'""')}","${(e.id||'').replace(/"/g,'""')}",${e.score},"${(e.comment||'').replace(/"/g,'""')}"`).join('\n');
+      const blob = new Blob(['\ufeff' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'econ408_dss_evaluations.csv';
+      a.click();
+    });
+
+    document.getElementById('btn-clear-data').addEventListener('click', () => {
+      const pin = prompt('กรุณากรอก Admin PIN เพื่อล้างข้อมูลประเมินในเครื่องนี้:');
+      if (pin === null) return;
+      if (pin === ADMIN_PIN) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderEvals();
+        alert('ล้างข้อมูลเรียบร้อยแล้ว');
+      } else {
+        alert('PIN ไม่ถูกต้อง');
+      }
+    });
   </script>
 </body>
 </html>

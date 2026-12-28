@@ -687,6 +687,93 @@
       .tab-panel { display: block !important; page-break-after: always; }
       body { background: #fff; }
     }
+
+    /* ===== MOBILE RESPONSIVE ENHANCEMENTS ===== */
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 270px;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .chart-wrap canvas {
+      max-width: 100% !important;
+      height: 100% !important;
+    }
+    .grid-sim > div,
+    .grid-2 > div,
+    .grid-3 > div,
+    .card,
+    .table-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      header.app-header {
+        padding: 12px 14px;
+      }
+      .header-title h1 {
+        font-size: 17px;
+      }
+      main.container {
+        padding: 12px 12px 36px;
+      }
+      .card {
+        padding: 14px 12px;
+        border-radius: 12px;
+      }
+      .card-title {
+        font-size: 16px;
+      }
+      .tabs-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 2px;
+      }
+      .tabs-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .tab-btn {
+        white-space: nowrap;
+        padding: 10px 12px;
+        font-size: 13px;
+        flex: 0 0 auto;
+      }
+      .chart-wrap {
+        height: 240px;
+      }
+      .kpi-value {
+        font-size: 22px;
+      }
+      .rating-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .rate-btn {
+        padding: 10px 4px;
+        font-size: 14px;
+      }
+      .step-nav {
+        padding: 12px;
+      }
+      .step-nav .btn {
+        width: 100%;
+      }
+      table {
+        font-size: 12.5px;
+      }
+      th, td {
+        padding: 8px 8px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1519,6 +1606,12 @@
         alert('PIN ไม่ถูกต้อง');
       }
     });
+
+    window.addEventListener('resize', () => {
+      if (simChart) simChart.resize();
+      if (policyChart) policyChart.resize();
+    });
+
   </script>
 </body>
 </html>

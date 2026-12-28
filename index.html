@@ -981,8 +981,8 @@
             <div class="form-group" style="margin-bottom:0;">
               <label for="bud-exp">เคยซื้อมือสองหรือไม่?</label>
               <select id="bud-exp">
-                <option value="1" selected>เคยซื้อ (exp_shc = 1)</option>
-                <option value="0">ยังไม่เคยซื้อ (exp_shc = 0)</option>
+                <option value="1" selected>เคยซื้อ</option>
+                <option value="0">ไม่เคยซื้อ</option>
               </select>
             </div>
           </div>
@@ -1208,9 +1208,9 @@
           data: {
             labels: ['0%', '10%', '20%', '30%', '40%', '50%'],
             datasets: [
-              { label: 'คงซื้อ Fast Fashion', data: [], borderColor: '#475569', backgroundColor: 'rgba(71,85,105,0.08)', tension: 0.3, borderWidth: 2.5 },
-              { label: 'เปลี่ยนไปซื้อมือสอง', data: [], borderColor: '#1E3A5F', backgroundColor: 'rgba(30,58,95,0.08)', tension: 0.3, borderWidth: 2.5 },
-              { label: 'ลดหรือเลื่อนการซื้อ', data: [], borderColor: '#C26D1F', backgroundColor: 'rgba(194,109,31,0.08)', tension: 0.3, borderWidth: 2.5 }
+              { label: 'คงซื้อ Fast Fashion', data: [], borderColor: '#64748B', backgroundColor: 'rgba(100,116,139,0.12)', pointBackgroundColor: '#64748B', pointRadius: 4, borderDash: [6, 4], tension: 0.3, borderWidth: 3 },
+              { label: 'เปลี่ยนไปซื้อมือสอง', data: [], borderColor: '#0D9488', backgroundColor: 'rgba(13,148,136,0.14)', pointBackgroundColor: '#0D9488', pointRadius: 4.5, tension: 0.3, borderWidth: 3.2 },
+              { label: 'ลดหรือเลื่อนการซื้อ', data: [], borderColor: '#E11D48', backgroundColor: 'rgba(225,29,72,0.12)', pointBackgroundColor: '#E11D48', pointRadius: 4, borderDash: [2, 3], tension: 0.3, borderWidth: 3 }
             ]
           },
           options: {
